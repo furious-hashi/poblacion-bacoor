@@ -427,16 +427,16 @@ function applySheetTab(tabName, rows) {
     if (map.alert_level && map.alert_level.fil) {
       BARANGAY_CONFIG.emergencyAlert.level = map.alert_level.fil;
     }
-    if (map.alert_title && map.alert_title.fil) {
+    if (map.alert_title) {
       BARANGAY_CONFIG.emergencyAlert.title = map.alert_title;
     }
-    if (map.alert_message && map.alert_message.fil) {
+    if (map.alert_message) {
       BARANGAY_CONFIG.emergencyAlert.message = map.alert_message;
     }
-    if (map.alert_source && map.alert_source.fil) {
+    if (map.alert_source) {
       BARANGAY_CONFIG.emergencyAlert.source = map.alert_source.fil;
     }
-    if (map.alert_updated && map.alert_updated.fil) {
+    if (map.alert_updated) {
       BARANGAY_CONFIG.emergencyAlert.updated = map.alert_updated.fil;
     }
     if (map.open_days && map.open_days.fil) {
@@ -907,7 +907,7 @@ async function fetchCsvFromUrl(url, timeoutMs) {
   }
 }
 
-const SHEET_CACHE_KEY = "brgy_poblacion_sheet_cache_v8";
+const SHEET_CACHE_KEY = "brgy_poblacion_sheet_cache_v9";
 
 function hasConfiguredSheetUrls() {
   return Object.values(SHEET_URLS).some((raw) => normalizeSheetUrl(raw) !== "");
@@ -918,7 +918,7 @@ function loadCachedSheetData() {
     const raw = localStorage.getItem(SHEET_CACHE_KEY);
     if (!raw) return false;
     const parsed = JSON.parse(raw);
-    if (!parsed || parsed.v !== 8 || !parsed.sections || typeof parsed.sections !== "object") {
+    if (!parsed || parsed.v !== 9 || !parsed.sections || typeof parsed.sections !== "object") {
       return false;
     }
     const s = parsed.sections;
@@ -1064,7 +1064,7 @@ function loadCachedSheetData() {
 function saveCachedSheetData() {
   try {
     const snapshot = {
-      v: 8,
+      v: 9,
       savedAt: Date.now(),
       liveTabs: state.liveTabs,
       sections: {
@@ -1106,6 +1106,26 @@ function saveCachedSheetData() {
     /* Ignore storage quota or private browsing errors */
   }
 }
+
+/* List-type tabs: when the sheet loads fine but holds no usable rows, the section
+   must become empty, so posts that staff hid or deleted do not linger on
+   devices that still hold an older saved copy. */
+const LIST_TAB_KEYS = {
+  Officials: "officials",
+  Projects: "projects",
+  Services: "services",
+  Facilities: "facilities",
+  Programs: "programs",
+  Events: "events",
+  Downloads: "downloads",
+  Transparency: "transparency",
+  Evacuation: "evacuationCenters",
+  Charter: "citizensCharter",
+  Ordinances: "ordinances",
+  GarbageSchedule: "garbageSchedule",
+  Puroks: "puroks",
+  TicketStatus: "ticketStatuses"
+};
 
 async function loadFromGoogleSheets() {
   const formUrl = normalizeSheetUrl(SHEET_URLS.announcementsForm);
@@ -1157,12 +1177,23 @@ async function loadFromGoogleSheets() {
     if (!annLoaded && fulfilledMap.Announcements) {
       annLoaded = applySheetTab("Announcements", fulfilledMap.Announcements);
     }
+    const allAnnSourcesAnswered = (!formUrl || fulfilledMap.announcementsForm) && (!legacyAnnUrl || fulfilledMap.Announcements);
+    if (!annLoaded && allAnnSourcesAnswered) {
+      BARANGAY_CONFIG.announcements = [];
+      state.liveTabs.Announcements = true;
+      annLoaded = true;
+    }
     if (annLoaded) loadedSections++;
   }
 
   /* Apply remaining sections */
   otherTabs.forEach(({ tab }) => {
-    if (fulfilledMap[tab] && applySheetTab(tab, fulfilledMap[tab])) {
+    if (!fulfilledMap[tab]) return;
+    if (applySheetTab(tab, fulfilledMap[tab])) {
+      loadedSections++;
+    } else if (LIST_TAB_KEYS[tab]) {
+      BARANGAY_CONFIG[LIST_TAB_KEYS[tab]] = [];
+      state.liveTabs[tab] = true;
       loadedSections++;
     }
   });
