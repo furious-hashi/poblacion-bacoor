@@ -2,6 +2,16 @@
    3. INLINE SVG ICONS & PLACEHOLDER ILLUSTRATIONS (ZERO EXTERNAL IMAGES)
    ========================================================================= */
 const ICONS = {
+  saved: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  place: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6.5-8 12-8 12s-8-5.5-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 15-6v14L3 13z"/><path d="M7 14.5 8.5 20H12l-1.6-4.2"/><path d="M21 10v4"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  police: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.6 8.2-8 9-4.4-.8-8-4-8-9V6z"/><path d="m12 8 1.2 2.5 2.8.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.8-.4z"/></svg>`,
+  fire: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.2 1-3.8 2.2-5 .3 1.6 1 2.4 2 2.8C10 8.5 10.5 5.5 12 3z"/></svg>`,
+  rescue: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.7 5.7 3.8 3.8M14.5 14.5l3.8 3.8M18.3 5.7l-3.8 3.8M9.5 14.5l-3.8 3.8"/></svg>`,
+  medical: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`,
+  building: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 21h16M6 9v9M10 9v9M14 9v9M18 9v9"/></svg>`,
   home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>`,
   services: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>`,
   projects: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15v-3"/><path d="M12 15V9"/><path d="M17 15v-5"/></svg>`,
@@ -806,6 +816,7 @@ function navigateTo(hash, skipScroll) {
 
 function applyRouteFromHash(skipScroll) {
   const { view, sub } = parseHash();
+  const viewChanged = state.activeView !== view;
   state.activeView = view;
   state.subSection = sub;
   state.mobileMenuOpen = false;
@@ -813,12 +824,13 @@ function applyRouteFromHash(skipScroll) {
     state.serviceQuery = "";
   }
   renderAll();
+  playViewEntrance(viewChanged);
   if (!skipScroll || (sub && sub.startsWith("announcement-"))) {
-    handlePostRenderScroll(view, sub);
+    handlePostRenderScroll(view, sub, viewChanged);
   }
 }
 
-function handlePostRenderScroll(view, sub) {
+function handlePostRenderScroll(view, sub, viewChanged) {
   if (sub) {
     const el = document.getElementById(sub) || document.getElementById(`sub-${sub}`);
     if (el) {
@@ -831,7 +843,8 @@ function handlePostRenderScroll(view, sub) {
       return;
     }
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  /* A new page starts at the top right away; only same-page jumps glide */
+  window.scrollTo({ top: 0, behavior: viewChanged ? "instant" : "smooth" });
 }
 
 function applyFontSize() {
@@ -866,6 +879,14 @@ function toggleLanguage(restoreFocus) {
     const langBtn = document.getElementById("btn-lang-toggle");
     if (langBtn) langBtn.focus();
   }
+}
+
+function setDisplayMenu(open) {
+  state.displayMenuOpen = open;
+  const wrap = document.querySelector(".display-wrap");
+  const btn = document.getElementById("btn-display-menu");
+  if (wrap) wrap.classList.toggle("is-open", open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
 }
 
 let toastTimer = null;
@@ -922,12 +943,12 @@ function renderPilotBanner() {
   let noteHtml = "";
   if (!state.isOnline || state.dataStatus === "offline") {
     const label = state.hasCachedData ? t("cachedOfflineNote") : t("offlineNote");
-    noteHtml = ` <span aria-hidden="true">&middot;</span> <span style="font-weight:600;">${label}</span>`;
+    noteHtml = `<span class="banner-note">${ICONS.saved}${label}</span>`;
   } else if (state.dataStatus === "partial") {
-    noteHtml = ` <span aria-hidden="true">&middot;</span> <span style="font-weight:600;">${t("partialOfflineNote")}</span>`;
+    noteHtml = `<span class="banner-note">${ICONS.saved}${t("partialOfflineNote")}</span>`;
   }
   const mainBannerHtml = customText ? escapeHtml(customText) : t("pilotBanner");
-  bannerEl.innerHTML = mainBannerHtml + noteHtml;
+  bannerEl.innerHTML = `<span class="banner-main">${mainBannerHtml}</span>${noteHtml}`;
 }
 
 function renderEmergencyAlertBar() {
@@ -1059,13 +1080,20 @@ function renderHeader() {
         <button type="button" class="header-search-btn" id="btn-site-search" aria-label="${t("siteSearchAria")}" title="${t("siteSearchAria")}" aria-expanded="${state.siteSearchOpen}" aria-controls="site-search-panel">
           ${ICONS.search}<span class="header-search-label">${t("siteSearchBtn")}</span>
         </button>
+        <div class="display-wrap ${state.displayMenuOpen ? "is-open" : ""}">
+          <button type="button" class="display-btn" id="btn-display-menu" aria-label="${t("displaySettingsAria")}" title="${t("displaySettingsAria")}" aria-expanded="${Boolean(state.displayMenuOpen)}" aria-controls="display-panel"><span class="aa-lg">A</span><span class="aa-sm">a</span></button>
+          <div class="display-panel" id="display-panel">
+            <span class="display-label">${t("displaySizeLabel")}</span>
         <div class="text-size-group" role="group" aria-label="Text size">
           <button type="button" class="size-btn" id="btn-font-dec" aria-label="${t("textSmaller")}" title="${t("textSmaller")}" ${sizeIdx === 0 ? "disabled" : ""}>A&minus;</button>
           <button type="button" class="size-btn" id="btn-font-inc" aria-label="${t("textLarger")}" title="${t("textLarger")}" ${sizeIdx === FONT_SIZES.length - 1 ? "disabled" : ""}>A+</button>
         </div>
+        <span class="display-label">${t("displayLangLabel")}</span>
         <button type="button" class="lang-toggle" id="btn-lang-toggle" aria-label="${t("langSwitchAria")}" title="${t("langSwitchAria")}">
-          ${t("langSwitchLabel")}
+          <span class="lang-short">${t("langSwitchLabel")}</span><span class="lang-full">${t("langSwitchFull")}</span>
         </button>
+          </div>
+        </div>
         <button type="button" class="hamburger-btn" id="btn-mobile-menu" aria-label="${t("menuAria")}" title="${t("menuAria")}" aria-expanded="${state.mobileMenuOpen}" aria-controls="mobile-drawer">
           ${state.mobileMenuOpen ? ICONS.close : ICONS.menu}
         </button>
@@ -1091,6 +1119,9 @@ function renderHeader() {
       const btn = document.getElementById("btn-site-search");
       if (btn) btn.focus();
     }
+  });
+  document.getElementById("btn-display-menu").addEventListener("click", () => {
+    setDisplayMenu(!state.displayMenuOpen);
   });
   document.getElementById("btn-font-dec").addEventListener("click", () => stepFontSize(-1, "btn-font-dec"));
   document.getElementById("btn-font-inc").addEventListener("click", () => stepFontSize(1, "btn-font-inc"));
@@ -1725,7 +1756,7 @@ function renderPageHelpers() {
 function renderHomeView() {
   const hall = BARANGAY_CONFIG.hall;
   const liveAnnouncements = (BARANGAY_CONFIG.announcements || []).filter((a) => a && a.isLive);
-  const newestUrgent = liveAnnouncements.find((a) => a.urgent) || liveAnnouncements[0] || null;
+  const newestUrgent = liveAnnouncements.find((a) => a.urgent) || null;
   const isFil = state.lang === "fil";
 
   /* Merged 2x3 Quick-Tap Tiles (Swapping one tile for Barangay Clearance, zero duplicates) */
@@ -1790,16 +1821,15 @@ function renderHomeView() {
       <section class="hero-card" aria-label="Welcome">
         <div class="hero-stripe" aria-hidden="true"></div>
         <div class="hero-layout">
-          <div class="hero-seal">${renderSealMarkup()}</div>
-          <div>
+          <div class="hero-head">
+            <div class="hero-seal">${renderSealMarkup()}</div>
+            <h1 class="hero-title">${escapeHtml(BARANGAY_CONFIG.barangayName)}<span class="hero-city">${escapeHtml(BARANGAY_CONFIG.cityProvince)}</span></h1>
+          </div>
+          <p class="hero-welcome">${t("heroWelcome")}</p>
+          <div class="hero-meta-strip">
             ${renderHallStatusBadge(false)}
-            <p class="hero-eyebrow">${t("heroEyebrow")}</p>
-            <h1 class="hero-title">${escapeHtml(BARANGAY_CONFIG.barangayName)}, ${escapeHtml(BARANGAY_CONFIG.cityProvince)}</h1>
-            <p class="hero-welcome">${t("heroWelcome")}</p>
-            <div class="hero-meta-strip">
-              <span><strong>${t("heroHoursLabel")}</strong> ${escapeHtml(bi(hall.officeHours))}</span>
-              <span><strong>${t("heroAddrLabel")}</strong> ${escapeHtml(bi(hall.address))}</span>
-            </div>
+            <span class="hero-meta-item">${ICONS.clock}<span><span class="sr-only">${t("heroHoursLabel")}</span> ${escapeHtml(bi(hall.officeHours))}</span></span>
+            <span class="hero-meta-item">${ICONS.place}<span><span class="sr-only">${t("heroAddrLabel")}</span> ${escapeHtml(bi(hall.address))}</span></span>
           </div>
         </div>
       </section>
@@ -1858,28 +1888,15 @@ function renderHomeView() {
           </div>
         </div>
         ${state.isInitialLoading ? renderSkeletonCards(4, "grid-2") : (BARANGAY_CONFIG.announcements.length === 0 ? `
-        <div class="card"><p class="card-text" style="margin:0;">${t("announcementsEmpty")}</p></div>
+        ${renderEmptyState("megaphone", t("announcementsEmpty"))}
         ` : `
         <div class="grid-2">
           ${BARANGAY_CONFIG.announcements.map((a) => `
-            <article class="card" id="${escapeHtml(announcementSlug(a.id))}">
-              ${a.photoUrl ? `
-                <div class="announcement-media">
-                  <img
-                    src="${escapeHtml(a.photoUrl)}"
-                    alt="${escapeHtml(bi(a.title))}"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    class="announcement-photo"
-                  />
-                  <div class="media-placeholder announcement-photo-fallback" style="display:none;margin-bottom:0;">
-                    ${projectIllustration("daycare")}
-                    <span class="media-caption">${t("photoPlaceholderTag")}</span>
-                  </div>
-                </div>
-              ` : ""}
+            <article class="card announcement-card ${a.urgent ? "is-urgent" : ""}" id="${escapeHtml(announcementSlug(a.id))}">
+              ${a.photoUrl ? `<div class="announcement-media">${renderPhotoButton({ url: a.photoUrl, alt: bi(a.title), imgClass: "announcement-photo", hideOnError: true })}</div>` : ""}
               <div class="meta-line tabular-nums">
                 ${a.urgent ? `<span class="urgent-tag">${t("urgentTag")}</span>` : ""}
+                ${isRecentPost(a) ? `<span class="new-tag">${t("newTag")}</span>` : ""}
                 <span>${escapeHtml(bi(a.date))}</span>
                 ${bi(a.category) ? `<span aria-hidden="true">&middot;</span><span>${escapeHtml(bi(a.category))}</span>` : ""}
                 ${(a.isLive || isTabLive("Announcements")) ? "" : `<span aria-hidden="true">&middot;</span><span class="sample-label">${t("sampleBadge")}</span>`}
@@ -1887,7 +1904,6 @@ function renderHomeView() {
               <h3 class="card-title">${escapeHtml(bi(a.title))}</h3>
               <p class="card-text announcement-text">${escapeHtml(bi(a.summary))}</p>
               <div class="card-share-footer">
-                <a href="#${escapeHtml(announcementSlug(a.id))}" class="field-hint tabular-nums" style="text-decoration:none;color:var(--text-muted);">#${escapeHtml(announcementSlug(a.id))}</a>
                 <button type="button" class="btn-share-sm" data-share-announcement="${escapeHtml(a.id)}">
                   ${ICONS.share}<span>${t("shareAnnBtn")}</span>
                 </button>
@@ -1983,7 +1999,7 @@ function renderServicesListMarkup(filteredServices) {
     return renderSkeletonCards(4, "grid-2");
   }
   if ((BARANGAY_CONFIG.services || []).length === 0) {
-    return `<div class="card"><p class="card-text" style="margin:0;">${t("servicesNoData")}</p></div>`;
+    return `${renderEmptyState("services", t("servicesNoData"))}`;
   }
   if (filteredServices.length === 0) {
     return `
@@ -2103,7 +2119,7 @@ function renderServicesView() {
           ${renderFallbackBadge("Charter")}
         </div>
         ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (charterList.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("charterNoData")}</p></div>
+          ${renderEmptyState("services", t("charterNoData"))}
         ` : `
         <div class="table-wrap">
           <table>
@@ -2142,26 +2158,13 @@ function renderServicesView() {
           </div>
         </div>
         ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (facList.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("facilitiesNoData")}</p></div>
+          ${renderEmptyState("building", t("facilitiesNoData"))}
         ` : `
         <div class="grid-2">
           ${facList.map((fac) => `
             <article class="card">
               ${fac.photoUrl ? `
-                <div class="facility-media">
-                  <img
-                    src="${escapeHtml(fac.photoUrl)}"
-                    alt="${escapeHtml(bi(fac.name))}"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    class="facility-photo"
-                    data-fallback-img="true"
-                  />
-                  <div class="media-placeholder" style="display:none;margin-bottom:0;">
-                    ${projectIllustration("daycare")}
-                    <span class="media-caption">${t("photoPlaceholderTag")}</span>
-                  </div>
-                </div>
+                <div class="facility-media">${renderPhotoButton({ url: fac.photoUrl, alt: bi(fac.name), imgClass: "facility-photo", hideOnError: true })}</div>
               ` : ""}
               ${facFallback ? `<div class="meta-line">${facFallback}</div>` : ""}
               <h3 class="card-title">${escapeHtml(bi(fac.name))}</h3>
@@ -2200,7 +2203,7 @@ function renderServicesView() {
           </div>
         </div>
         ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (progList.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("programsNoData")}</p></div>
+          ${renderEmptyState("about", t("programsNoData"))}
         ` : `
         <div class="grid-2">
           ${progList.map((prog) => `
@@ -2232,7 +2235,7 @@ function renderServicesView() {
           </div>
         </div>
         ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (dlList.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("downloadsNoData")}</p></div>
+          ${renderEmptyState("services", t("downloadsNoData"))}
         ` : `
         <div class="grid-2">
           ${dlList.map((dl) => {
@@ -2300,7 +2303,7 @@ function getUpcomingEvents() {
 function renderUpcomingEventsMarkup() {
   const upcoming = getUpcomingEvents();
   if (upcoming.length === 0) {
-    return `<div class="card"><p class="card-text" style="margin:0;">${t("eventsEmpty")}</p></div>`;
+    return `${renderEmptyState("calendar", t("eventsEmpty"))}`;
   }
   const monthsFil = ["Ene", "Peb", "Mar", "Abr", "May", "Hun", "Hul", "Ago", "Set", "Okt", "Nob", "Dis"];
   const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2342,6 +2345,7 @@ function renderProjectMedia(proj) {
     ? proj.photoUrls.filter(Boolean).slice(0, 3)
     : (proj.photoUrl ? [proj.photoUrl] : []);
   const titleText = bi(proj.name);
+  const placeholder = `<div class="media-placeholder" style="display:none;margin-bottom:0;">${projectIllustration(proj.svgType)}<span class="media-caption">${t("photoPlaceholderTag")}</span></div>`;
 
   if (photos.length === 0) {
     return `
@@ -2354,20 +2358,7 @@ function renderProjectMedia(proj) {
 
   if (photos.length === 1) {
     return `
-      <div class="project-media">
-        <img
-          src="${escapeHtml(photos[0])}"
-          alt="${escapeHtml(titleText)}"
-          loading="lazy"
-          referrerpolicy="no-referrer"
-          class="project-photo"
-          data-fallback-img="true"
-        />
-        <div class="media-placeholder" style="display:none;margin-bottom:0;">
-          ${projectIllustration(proj.svgType)}
-          <span class="media-caption">${t("photoPlaceholderTag")}</span>
-        </div>
-      </div>
+      <div class="project-media">${renderPhotoButton({ url: photos[0], alt: titleText, imgClass: "project-photo", fallback: placeholder })}</div>
     `;
   }
 
@@ -2377,18 +2368,13 @@ function renderProjectMedia(proj) {
         <div class="gallery-track" role="region" tabindex="0" aria-label="${escapeHtml(titleText)}">
           ${photos.map((url, idx) => `
             <div class="gallery-slide">
-              <img
-                src="${escapeHtml(url)}"
-                alt="${escapeHtml(t("galleryPhotoAlt")(titleText, idx + 1, photos.length))}"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-                class="gallery-photo"
-                data-fallback-img="true"
-              />
-              <div class="media-placeholder gallery-slide-fallback" style="display:none;">
-                ${projectIllustration(proj.svgType)}
-                <span class="media-caption">${t("photoPlaceholderTag")}</span>
-              </div>
+              ${renderPhotoButton({
+                url,
+                alt: t("galleryPhotoAlt")(titleText, idx + 1, photos.length),
+                imgClass: "gallery-photo",
+                group: `project-${proj.id}`,
+                fallback: placeholder.replace('class="media-placeholder"', 'class="media-placeholder gallery-slide-fallback"')
+              })}
             </div>
           `).join("")}
         </div>
@@ -2440,7 +2426,7 @@ function getFilteredOrdinances() {
 
 function renderOrdinancesListMarkup(list) {
   if (list.length === 0) {
-    return `<div class="card"><p class="card-text" style="margin:0;">${t("ordinanceEmpty")}</p></div>`;
+    return `${renderEmptyState("services", t("ordinanceEmpty"))}`;
   }
   return `
     <div class="grid-2">
@@ -2533,9 +2519,9 @@ function renderProjectsView() {
         ` : ""}
 
         ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (allProjects.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("projectsNoData")}</p></div>
+          ${renderEmptyState("projects", t("projectsNoData"))}
         ` : (filtered.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("projectsFilterEmpty")}</p></div>
+          ${renderEmptyState("projects", t("projectsFilterEmpty"))}
         ` : `
         <div class="grid-2">
           ${filtered.map((proj) => {
@@ -2589,7 +2575,7 @@ function renderProjectsView() {
         </div>
 
         ${allDocs.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("transparencyNoData")}</p></div>
+          ${renderEmptyState("services", t("transparencyNoData"))}
         ` : `
         <div class="filter-bar" role="group" aria-label="Filter BFDP documents">
           ${bfdpTabs.map((tab) => {
@@ -2605,7 +2591,7 @@ function renderProjectsView() {
         </div>
 
         ${filteredDocs.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("bfdpEmpty")}</p></div>
+          ${renderEmptyState("services", t("bfdpEmpty"))}
         ` : `
         <div class="table-wrap">
           <table>
@@ -2662,7 +2648,7 @@ function renderProjectsView() {
         </div>
 
         ${(BARANGAY_CONFIG.ordinances || []).length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("ordinancesNoData")}</p></div>
+          ${renderEmptyState("services", t("ordinancesNoData"))}
         ` : `
         <div class="search-box">
           ${ICONS.search}
@@ -2705,7 +2691,7 @@ function getFilteredGarbageSchedule() {
 
 function renderGarbageListMarkup(list) {
   if (list.length === 0) {
-    return `<div class="card"><p class="card-text" style="margin:0;">${t("siteSearchEmpty")}</p></div>`;
+    return `${renderEmptyState("services", t("siteSearchEmpty"))}`;
   }
   return `
     <div class="grid-2">
@@ -2766,51 +2752,9 @@ function renderAboutView() {
         ${state.isInitialLoading ? renderSkeletonCards(6, "grid-3") : (() => {
           const allOffs = BARANGAY_CONFIG.officials || [];
           if (allOffs.length === 0) {
-            return `<div class="card"><p class="card-text" style="margin:0;">${t("officialsNoData")}</p></div>`;
+            return `${renderEmptyState("about", t("officialsNoData"))}`;
           }
-          const getInitials = (rawName) => {
-            const cleaned = String(rawName || "").replace(/\b(Hon|Kgd|Kagawad|Kap|Sec|Treas|Sk|Mr|Ms|Mrs|Dr|Engr|Atty)\.?\b/gi, "").trim();
-            const parts = cleaned.split(/\s+/).filter((p) => p.length > 1 || /^[A-Z]$/i.test(p));
-            if (parts.length === 0) return "BP";
-            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-          };
-          const isCaptain = (off) => /punong barangay|captain/i.test(`${bi(off.position)} ${off.position && off.position.en || ""} ${off.position && off.position.fil || ""}`);
-          const leadOff = allOffs.find(isCaptain) || null;
-          const councilOffs = leadOff ? allOffs.filter((o) => o !== leadOff) : allOffs;
-          const renderOfficialCard = (off, featured) => {
-            const initials = getInitials(off.name);
-            return `
-            <article class="card official-card ${featured ? "is-captain" : ""}">
-              <div class="official-avatar" aria-label="${escapeHtml(off.name)}">
-                ${off.photoUrl ? `
-                  <img
-                    src="${escapeHtml(off.photoUrl)}"
-                    alt="${escapeHtml(off.name)}"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    class="official-photo-img"
-                    data-fallback-img="true"
-                  />
-                  <span class="official-avatar-fallback" style="display:none;" aria-hidden="true">${escapeHtml(initials)}</span>
-                ` : `<span aria-hidden="true">${escapeHtml(initials)}</span>`}
-              </div>
-              <div style="min-width:0;flex:1;">
-                <div class="official-role">${escapeHtml(bi(off.position))}</div>
-                <h3 class="official-name">${escapeHtml(off.name)}</h3>
-                ${bi(off.committee) ? `<p class="official-committee">${escapeHtml(bi(off.committee))}</p>` : ""}
-                <div class="official-meta tabular-nums">
-                  ${bi(off.location) ? `<div><strong>${t("officeLocLabel")}</strong> ${escapeHtml(bi(off.location))}</div>` : ""}
-                  ${off.officePhone ? `<div><strong>${t("officePhoneLabel")}</strong> ${escapeHtml(off.officePhone)}</div>` : ""}
-                </div>
-              </div>
-            </article>
-            `;
-          };
-          return `
-            ${leadOff ? `<div class="official-lead-wrap">${renderOfficialCard(leadOff, true)}</div>` : ""}
-            ${councilOffs.length > 0 ? `<div class="grid-3">${councilOffs.map((off) => renderOfficialCard(off, false)).join("")}</div>` : ""}
-          `;
+          return renderOfficialsMarkup(allOffs);
         })()}
       </section>
 
@@ -2887,7 +2831,7 @@ function renderAboutView() {
         </div>
 
         ${(BARANGAY_CONFIG.garbageSchedule || []).length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("garbageNoData")}</p></div>
+          ${renderEmptyState("services", t("garbageNoData"))}
         ` : `
         <div class="search-box">
           ${ICONS.search}
@@ -2920,7 +2864,7 @@ function renderAboutView() {
         </div>
 
         ${(BARANGAY_CONFIG.puroks || []).length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("puroksNoData")}</p></div>
+          ${renderEmptyState("about", t("puroksNoData"))}
         ` : `
         <div class="grid-2">
           ${(BARANGAY_CONFIG.puroks || []).map((prk) => `
@@ -3053,7 +2997,6 @@ function renderEvacStatusBadge(rawStatus) {
 function renderEmergencyView() {
   const guide = BARANGAY_CONFIG.safetyGuides[state.safetyTab];
   const hall = BARANGAY_CONFIG.hall;
-  const hotlinesLive = isTabLive("Hotlines");
   const evList = BARANGAY_CONFIG.evacuationCenters || [];
   const evacCounts = { open: 0, standby: 0, full: 0 };
   evList.forEach((ev) => {
@@ -3078,28 +3021,7 @@ function renderEmergencyView() {
         </div>
 
         ${state.isInitialLoading ? renderSkeletonCards(6, "grid-3") : `
-        <div class="grid-3">
-          ${BARANGAY_CONFIG.hotlines.map((hl) => `
-            <article class="card hotline-card ${hl.isRealNational ? "is-national" : ""}">
-              <div>
-                <div class="meta-line">
-                  ${hl.isRealNational
-                    ? `<span class="real-label">${t("realBadge")}</span>`
-                    : (hotlinesLive || hl.isLive
-                        ? `<span class="official-label">${t("officialBadge")}</span>`
-                        : `<span class="sample-label">${t("sampleBadge")}</span>`)}
-                </div>
-                <h3 class="card-title">${escapeHtml(bi(hl.name))}</h3>
-                <p class="card-text">${escapeHtml(bi(hl.desc))}</p>
-                <p class="hotline-number tabular-nums">${escapeHtml(hl.display)}</p>
-              </div>
-              <a href="tel:${escapeHtml(hl.tel)}" class="btn ${hl.isRealNational ? "btn-danger" : "btn-primary"}" style="width:100%;">
-                ${ICONS.emergency}
-                <span>${t("callNow")} ${escapeHtml(hl.display)}</span>
-              </a>
-            </article>
-          `).join("")}
-        </div>
+        ${renderHotlinesMarkup(BARANGAY_CONFIG.hotlines)}
         `}
       </section>
 
@@ -3160,7 +3082,7 @@ function renderEmergencyView() {
         </div>
 
         ${evList.length === 0 ? `
-          <div class="card"><p class="card-text" style="margin:0;">${t("evacNoData")}</p></div>
+          ${renderEmptyState("building", t("evacNoData"))}
         ` : `
         <div class="evac-summary-strip tabular-nums">
           <span class="evac-summary-chip">${t("evacSummaryTotal")} <strong>${evList.length}</strong></span>
@@ -3745,13 +3667,14 @@ function bindMainEvents() {
   });
 
   /* Graceful placeholder fallback if any Google Drive photo fails to load */
-  main.querySelectorAll(".announcement-photo, [data-fallback-img]").forEach((img) => {
+  main.querySelectorAll("[data-fallback-img]").forEach((img) => {
     img.addEventListener("error", () => {
       img.style.display = "none";
       const fallback = img.nextElementSibling;
       if (fallback) fallback.style.display = "flex";
     });
   });
+  bindPhotoButtons(main);
 
   /* Swipeable Project Photo Galleries (scroll-snap sync + prev/next + dots) */
   main.querySelectorAll("[data-project-gallery]").forEach((gallery) => {
@@ -4329,7 +4252,15 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (isLightboxOpen()) return;
+
   if (e.key === "Escape") {
+    if (state.displayMenuOpen) {
+      setDisplayMenu(false);
+      const displayBtn = document.getElementById("btn-display-menu");
+      if (displayBtn) displayBtn.focus();
+      return;
+    }
     if (modalOpen) {
       closeModal();
       return;
@@ -4363,6 +4294,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.addEventListener("click", (e) => {
+  if (state.displayMenuOpen && e.target.closest && !e.target.closest(".display-wrap")) setDisplayMenu(false);
   const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
   if (!link) return;
   const href = link.getAttribute("href");

@@ -9,7 +9,7 @@
    - Bump CACHE_VERSION (e.g. "v3" -> "v4") whenever you also replace icons,
      manifest.json, or sw.js so older caches are automatically deleted.
    ============================================================================ */
-const CACHE_VERSION = "v11";
+const CACHE_VERSION = "v12";
 const APP_CACHE = `brgy-poblacion-app-${CACHE_VERSION}`;
 const DATA_CACHE = `brgy-poblacion-data-${CACHE_VERSION}`;
 
@@ -20,6 +20,7 @@ const APP_SHELL_FILES = [
   "./assets/config.js",
   "./assets/i18n.js",
   "./assets/sheets.js",
+  "./assets/ui.js",
   "./assets/app.js",
   "./assets/seal.png",
   "./manifest.json",

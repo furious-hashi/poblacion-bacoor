@@ -12,7 +12,9 @@ Mobile-first, bilingual (**Filipino / English**), offline-ready static civic por
 │   ├── config.js               # Google Sheet CSV URLs, Apps Script URL, poster hashes & fallback data
 │   ├── i18n.js                 # Bilingual UI dictionary (Filipino default + English)
 │   ├── sheets.js               # Published Google Sheets CSV loader & offline cache
+│   ├── ui.js                  # Photos + lightbox, officials chart, hotline list, empty states, animations
 │   └── app.js                  # Routing, views, live PH hall status, search, QR & PWA logic
+├── photo-tool.html             # Staff page: crops photos to the right size (not linked from the public menu)
 ├── sw.js                       # Offline-first PWA Service Worker (auto-updates on deploy)
 ├── manifest.json               # Web App Manifest
 ├── icon.svg, pwa-*.png, ...    # Favicons, PWA app icons, and Open Graph preview image

@@ -8,7 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node --check assets/config.js && node --check assets/i18n.js && node --check assets/sheets.js && node --check assets/app.js && node --check sw.js",
+    "check": "node --check assets/config.js && node --check assets/i18n.js && node --check assets/sheets.js && node --check assets/ui.js && node --check assets/app.js && node --check sw.js",
     "clean": "rm -rf dist"
   }
 }

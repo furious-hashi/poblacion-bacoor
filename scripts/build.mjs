@@ -7,6 +7,7 @@ const distDir = path.join(rootDir, "dist");
 
 const ROOT_FILES = [
   "index.html",
+  "photo-tool.html",
   "manifest.json",
   "sw.js",
   "icon.svg",
