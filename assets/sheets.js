@@ -401,10 +401,11 @@ function applySheetTab(tabName, rows) {
     if (map.hall_address && map.hall_address.fil) BARANGAY_CONFIG.hall.address = map.hall_address;
     if (map.address && map.address.fil && !map.hall_address) BARANGAY_CONFIG.hall.address = map.address;
     if (map.hall_hotline_display && map.hall_hotline_display.fil) BARANGAY_CONFIG.hall.hotlineDisplay = map.hall_hotline_display.fil;
-    if (map.hotline && map.hotline.fil && !map.hall_hotline_display) BARANGAY_CONFIG.hall.hotlineDisplay = map.hotline.fil;
+    if (map.hotline && map.hotline.fil && !(map.hall_hotline_display && map.hall_hotline_display.fil)) BARANGAY_CONFIG.hall.hotlineDisplay = map.hotline.fil;
     if (map.hall_hotline_tel && map.hall_hotline_tel.fil) BARANGAY_CONFIG.hall.hotlineTel = safeTel(map.hall_hotline_tel.fil);
+    if (map.hotline_tel && map.hotline_tel.fil && !(map.hall_hotline_tel && map.hall_hotline_tel.fil)) BARANGAY_CONFIG.hall.hotlineTel = safeTel(map.hotline_tel.fil);
     if (map.hall_email && map.hall_email.fil) BARANGAY_CONFIG.hall.email = map.hall_email.fil;
-    if (map.email && map.email.fil && !map.hall_email) BARANGAY_CONFIG.hall.email = map.email.fil;
+    if (map.email && map.email.fil && !(map.hall_email && map.hall_email.fil)) BARANGAY_CONFIG.hall.email = map.email.fil;
     if (map.office_hours && map.office_hours.fil) BARANGAY_CONFIG.hall.officeHours = map.office_hours;
     if (map.holiday_note && map.holiday_note.fil) BARANGAY_CONFIG.hall.holidayNote = map.holiday_note;
     if (map.facebook_name && map.facebook_name.fil) BARANGAY_CONFIG.hall.facebookName = map.facebook_name.fil;
@@ -456,9 +457,9 @@ function applySheetTab(tabName, rows) {
     if (map.dpo_name && map.dpo_name.fil) BARANGAY_CONFIG.dpo.name = map.dpo_name.fil;
     if (map.dpo_email && map.dpo_email.fil) BARANGAY_CONFIG.dpo.email = map.dpo_email.fil;
     if (map.dpo_phone && map.dpo_phone.fil) BARANGAY_CONFIG.dpo.phone = map.dpo_phone.fil;
-    if (map.vision && map.vision.fil) BARANGAY_CONFIG.profile.vision = map.vision;
-    if (map.mission && map.mission.fil) BARANGAY_CONFIG.profile.mission = map.mission;
-    if (map.history && map.history.fil) BARANGAY_CONFIG.profile.history = map.history;
+    if (Object.prototype.hasOwnProperty.call(map, "vision")) BARANGAY_CONFIG.profile.vision = map.vision;
+    if (Object.prototype.hasOwnProperty.call(map, "mission")) BARANGAY_CONFIG.profile.mission = map.mission;
+    if (Object.prototype.hasOwnProperty.call(map, "history")) BARANGAY_CONFIG.profile.history = map.history;
     if (!BARANGAY_CONFIG.profile.facts) BARANGAY_CONFIG.profile.facts = {};
     if (Object.prototype.hasOwnProperty.call(map, "fact_district")) {
       BARANGAY_CONFIG.profile.facts.cityDistrict = map.fact_district;
@@ -906,7 +907,7 @@ async function fetchCsvFromUrl(url, timeoutMs) {
   }
 }
 
-const SHEET_CACHE_KEY = "brgy_poblacion_sheet_cache_v7";
+const SHEET_CACHE_KEY = "brgy_poblacion_sheet_cache_v8";
 
 function hasConfiguredSheetUrls() {
   return Object.values(SHEET_URLS).some((raw) => normalizeSheetUrl(raw) !== "");
@@ -917,7 +918,7 @@ function loadCachedSheetData() {
     const raw = localStorage.getItem(SHEET_CACHE_KEY);
     if (!raw) return false;
     const parsed = JSON.parse(raw);
-    if (!parsed || parsed.v !== 7 || !parsed.sections || typeof parsed.sections !== "object") {
+    if (!parsed || parsed.v !== 8 || !parsed.sections || typeof parsed.sections !== "object") {
       return false;
     }
     const s = parsed.sections;
@@ -1063,7 +1064,7 @@ function loadCachedSheetData() {
 function saveCachedSheetData() {
   try {
     const snapshot = {
-      v: 7,
+      v: 8,
       savedAt: Date.now(),
       liveTabs: state.liveTabs,
       sections: {

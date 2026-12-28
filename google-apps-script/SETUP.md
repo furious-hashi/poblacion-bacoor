@@ -36,7 +36,7 @@ Optional sections (`Transparency`, `Evacuation`, `Charter`, `Ordinances`, `Garba
 ## 3. Supported `Settings` Tab Keys
 * `report_api_url` — Deployed Apps Script Web App URL for live Concern submission & tracking.
 * `barangay_seal_url` — Google Drive / hosted image URL for the official Barangay seal.
-* `hotline` / `hotline_tel`, `email`, `address` (`value_fil` / `value_en`), `office_hours` — Verified Barangay Hall contact info.
+* `hall_hotline_display` / `hall_hotline_tel` *(aliases: `hotline` / `hotline_tel`)*, `hall_email` *(alias: `email`)*, `hall_address` *(alias: `address`, `value_fil` / `value_en`)*, `office_hours` — Verified Barangay Hall contact info.
 * `alert_level` — `normal` (hidden), `advisory`, `flood_watch`, `signal_1`, `signal_2`, `signal_3`, or `evacuation`.
 * `alert_title` (`value_fil` / `value_en`), `alert_message` (`value_fil` / `value_en`), `alert_source`, `alert_updated` — Controls the live Emergency Alert Banner.
 * `open_days` (e.g. `1,2,3,4,5`), `open_hour` (e.g. `8`), `close_hour` (e.g. `17`), `holiday_dates` (comma-separated `YYYY-MM-DD`) — Controls the live PH-time Open/Closed status badge.

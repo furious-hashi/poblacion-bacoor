@@ -1982,6 +1982,9 @@ function renderServicesListMarkup(filteredServices) {
   if (state.isInitialLoading) {
     return renderSkeletonCards(4, "grid-2");
   }
+  if ((BARANGAY_CONFIG.services || []).length === 0) {
+    return `<div class="card"><p class="card-text" style="margin:0;">${t("servicesNoData")}</p></div>`;
+  }
   if (filteredServices.length === 0) {
     return `
       <div class="card" style="text-align:center;padding:32px 20px;">
@@ -2037,7 +2040,12 @@ function renderServicesListMarkup(filteredServices) {
 }
 
 function renderServicesView() {
+  const allServices = BARANGAY_CONFIG.services || [];
   const filteredServices = getFilteredServices();
+  const facList = BARANGAY_CONFIG.facilities || [];
+  const progList = BARANGAY_CONFIG.programs || [];
+  const dlList = BARANGAY_CONFIG.downloads || [];
+  const charterList = BARANGAY_CONFIG.citizensCharter || [];
   const facFallback = renderFallbackBadge("Facilities");
   const progFallback = renderFallbackBadge("Programs");
 
@@ -2055,9 +2063,10 @@ function renderServicesView() {
           <div>
             <h2 class="section-title" id="srv-list-heading">${t("ddServicesReqs")}</h2>
           </div>
-          <span class="meta-line tabular-nums" id="services-count-label">${t("searchCount")(filteredServices.length)}</span>
+          ${allServices.length > 0 ? `<span class="meta-line tabular-nums" id="services-count-label">${t("searchCount")(filteredServices.length)}</span>` : ""}
         </div>
 
+        ${allServices.length > 0 ? `
         <div class="search-box" id="service-search-box">
           ${ICONS.search}
           <label for="service-search-input" class="sr-only">${t("searchPlaceholder")}</label>
@@ -2070,6 +2079,7 @@ function renderServicesView() {
           />
           ${state.serviceQuery ? `<button type="button" class="search-clear" id="btn-clear-search">${t("searchClear")}</button>` : ""}
         </div>
+        ` : ""}
 
         <div id="services-list-region">
           ${renderServicesListMarkup(filteredServices)}
@@ -2092,6 +2102,9 @@ function renderServicesView() {
           </div>
           ${renderFallbackBadge("Charter")}
         </div>
+        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (charterList.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("charterNoData")}</p></div>
+        ` : `
         <div class="table-wrap">
           <table>
             <thead>
@@ -2104,7 +2117,7 @@ function renderServicesView() {
               </tr>
             </thead>
             <tbody class="tabular-nums">
-              ${BARANGAY_CONFIG.citizensCharter.map((row) => `
+              ${charterList.map((row) => `
                 <tr>
                   <td><strong>${escapeHtml(row.step)}</strong></td>
                   <td>${escapeHtml(bi(row.clientAction))}</td>
@@ -2116,6 +2129,7 @@ function renderServicesView() {
             </tbody>
           </table>
         </div>
+        `)}
       </section>
       ` : ""}
 
@@ -2127,9 +2141,11 @@ function renderServicesView() {
             <p class="section-sub">${t("facilitiesSub")}</p>
           </div>
         </div>
-        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : `
+        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (facList.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("facilitiesNoData")}</p></div>
+        ` : `
         <div class="grid-2">
-          ${BARANGAY_CONFIG.facilities.map((fac) => `
+          ${facList.map((fac) => `
             <article class="card">
               ${fac.photoUrl ? `
                 <div class="facility-media">
@@ -2172,7 +2188,7 @@ function renderServicesView() {
             </article>
           `).join("")}
         </div>
-        `}
+        `)}
       </section>
 
       <!-- Programs for Residents -->
@@ -2183,8 +2199,11 @@ function renderServicesView() {
             <p class="section-sub">${t("programsSub")}</p>
           </div>
         </div>
+        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (progList.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("programsNoData")}</p></div>
+        ` : `
         <div class="grid-2">
-          ${BARANGAY_CONFIG.programs.map((prog) => `
+          ${progList.map((prog) => `
             <article class="card">
               ${progFallback ? `<div class="meta-line">${progFallback}</div>` : ""}
               <h3 class="card-title">${escapeHtml(bi(prog.title))}</h3>
@@ -2201,6 +2220,7 @@ function renderServicesView() {
             </article>
           `).join("")}
         </div>
+        `)}
       </section>
 
       <!-- Printable Forms / Downloads (Google Drive Links via Downloads Tab) -->
@@ -2211,9 +2231,11 @@ function renderServicesView() {
             <p class="section-sub">${t("downloadsSub")}</p>
           </div>
         </div>
-        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : `
+        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (dlList.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("downloadsNoData")}</p></div>
+        ` : `
         <div class="grid-2">
-          ${(BARANGAY_CONFIG.downloads || []).map((dl) => {
+          ${dlList.map((dl) => {
             const isPlaceholder = !dl.fileUrl || dl.fileUrl === "#download-placeholder";
             const dlFallback = renderFallbackBadge("Downloads", dl.isLive);
             return `
@@ -2245,7 +2267,7 @@ function renderServicesView() {
             `;
           }).join("")}
         </div>
-        `}
+        `)}
       </section>
 
       ${renderPageHelpers()}
@@ -2500,6 +2522,7 @@ function renderProjectsView() {
           <h2 class="section-title" id="proj-list-heading">${t("ddProjects")}</h2>
         </div>
 
+        ${allProjects.length > 0 ? `
         <div class="filter-bar" role="group" aria-label="Filter projects by status">
           ${["all", "planned", "ongoing", "completed"].map((key) => `
             <button type="button" class="filter-btn tabular-nums ${state.projectFilter === key ? "is-active" : ""}" data-project-filter="${key}">
@@ -2507,8 +2530,13 @@ function renderProjectsView() {
             </button>
           `).join("")}
         </div>
+        ` : ""}
 
-        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : `
+        ${state.isInitialLoading ? renderSkeletonCards(2, "grid-2") : (allProjects.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("projectsNoData")}</p></div>
+        ` : (filtered.length === 0 ? `
+          <div class="card"><p class="card-text" style="margin:0;">${t("projectsFilterEmpty")}</p></div>
+        ` : `
         <div class="grid-2">
           ${filtered.map((proj) => {
             const projFallback = renderFallbackBadge("Projects", proj.isLive);
@@ -2546,7 +2574,7 @@ function renderProjectsView() {
           `;
           }).join("")}
         </div>
-        `}
+        `))}
       </section>
 
       <!-- Transparency / DILG Barangay Full Disclosure Policy (BFDP) -->
@@ -2737,6 +2765,9 @@ function renderAboutView() {
 
         ${state.isInitialLoading ? renderSkeletonCards(6, "grid-3") : (() => {
           const allOffs = BARANGAY_CONFIG.officials || [];
+          if (allOffs.length === 0) {
+            return `<div class="card"><p class="card-text" style="margin:0;">${t("officialsNoData")}</p></div>`;
+          }
           const getInitials = (rawName) => {
             const cleaned = String(rawName || "").replace(/\b(Hon|Kgd|Kagawad|Kap|Sec|Treas|Sk|Mr|Ms|Mrs|Dr|Engr|Atty)\.?\b/gi, "").trim();
             const parts = cleaned.split(/\s+/).filter((p) => p.length > 1 || /^[A-Z]$/i.test(p));
@@ -2784,6 +2815,19 @@ function renderAboutView() {
       </section>
 
       <!-- Barangay Profile, History, Vision & Mission -->
+      ${(() => {
+        const visionText = String(bi(prof.vision) || "").trim();
+        const missionText = String(bi(prof.mission) || "").trim();
+        const historyText = String(bi(prof.history) || "").trim();
+        const factItems = [
+          { label: t("factDistrictLabel"), value: bi(facts.cityDistrict) },
+          { label: t("factZipLabel"), value: String(facts.zipCode || "").trim() },
+          { label: t("factPuroksLabel"), value: bi(facts.purokCount) },
+          { label: t("factFiestaLabel"), value: bi(facts.fiesta) }
+        ].filter((f) => String(f.value || "").trim() !== "");
+        if (!visionText && !missionText && !historyText && factItems.length === 0) return "";
+        const hasHistoryOrFacts = Boolean(historyText || factItems.length > 0);
+        return `
       <section class="section-block" id="sub-profile" aria-labelledby="profile-heading">
         <div class="section-head">
           <div>
@@ -2792,41 +2836,44 @@ function renderAboutView() {
           </div>
         </div>
 
-        <div class="grid-2" style="margin-bottom:14px;">
+        ${(visionText || missionText) ? `
+        <div class="${(visionText && missionText) ? "grid-2" : ""}" style="${hasHistoryOrFacts ? "margin-bottom:14px;" : ""}">
+          ${visionText ? `
           <article class="card">
             <h3 class="card-title" style="margin-top:0;color:var(--brand-blue);">${t("visionHeading")}</h3>
-            <p class="card-text">${escapeHtml(bi(prof.vision))}</p>
+            <p class="card-text">${escapeHtml(visionText)}</p>
           </article>
+          ` : ""}
+          ${missionText ? `
           <article class="card">
             <h3 class="card-title" style="margin-top:0;color:var(--brand-blue);">${t("missionHeading")}</h3>
-            <p class="card-text">${escapeHtml(bi(prof.mission))}</p>
+            <p class="card-text">${escapeHtml(missionText)}</p>
           </article>
+          ` : ""}
         </div>
+        ` : ""}
 
+        ${hasHistoryOrFacts ? `
         <article class="card">
+          ${historyText ? `
           <h3 class="card-title" style="margin-top:0;">${t("historyHeading")}</h3>
-          <p class="card-text">${escapeHtml(bi(prof.history))}</p>
-          ${(() => {
-            const factItems = [
-              { label: t("factDistrictLabel"), value: bi(facts.cityDistrict) },
-              { label: t("factZipLabel"), value: String(facts.zipCode || "").trim() },
-              { label: t("factPuroksLabel"), value: bi(facts.purokCount) },
-              { label: t("factFiestaLabel"), value: bi(facts.fiesta) }
-            ].filter((f) => String(f.value || "").trim() !== "");
-            if (!factItems.length) return "";
-            return `
-              <div class="facts-grid tabular-nums">
-                ${factItems.map((f) => `
-                  <div class="fact-tile">
-                    <span class="fact-label">${f.label}</span>
-                    <span class="fact-value">${escapeHtml(f.value)}</span>
-                  </div>
-                `).join("")}
+          <p class="card-text">${escapeHtml(historyText)}</p>
+          ` : ""}
+          ${factItems.length > 0 ? `
+          <div class="facts-grid tabular-nums" ${historyText ? "" : 'style="margin-top:0;"'}>
+            ${factItems.map((f) => `
+              <div class="fact-tile">
+                <span class="fact-label">${f.label}</span>
+                <span class="fact-value">${escapeHtml(f.value)}</span>
               </div>
-            `;
-          })()}
+            `).join("")}
+          </div>
+          ` : ""}
         </article>
+        ` : ""}
       </section>
+        `;
+      })()}
 
       <!-- Garbage Collection & Street Sweeping Schedule -->
       ${isOptionalTabEnabled("GarbageSchedule") ? `

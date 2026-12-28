@@ -17,11 +17,11 @@ These are done in the Google Sheet, not in code.
 ## B. Code tasks (Neon)
 
 - [ ] **B1.** After Sean switches to `Announcements_Public`: set `announcementsForm` to the new link, `ALLOWED_POSTER_HASHES = []`, and `Announcements: ""`.
-- [ ] **B2. Remove sample fallback data from `assets/config.js`** (84 lines with "Sample"/"Halimbawa"): `services`, `citizensCharter`, `facilities`, `programs`, `projects`, `officials`, `downloads`. Replace with the real verified data Sean provides, or set to `[]` with a friendly empty-state message, the same way announcements and events already work. Fake officials' names and fees must never appear on the official site, even when Google Sheets fails to load.
-- [ ] **B3. Unlabeled placeholder text**: `profile.vision`, `profile.mission`, `profile.history` and `luponGuide.hours` / `luponGuide.feeNote` are invented text shown as official. Clear them (hide when blank) or replace with the barangay's real text.
-- [ ] **B4. Open Graph image must be an absolute URL** for Facebook/Messenger previews: change `./og-image.png` to `https://poblacion-bacoor.pages.dev/og-image.png` in both `og:image` and `twitter:image` in `index.html`.
-- [ ] **B5. `SETUP.md` section 3** lists `hotline_tel`, but `sheets.js` only reads `hall_hotline_tel`. Fix the doc (or accept both keys in code).
-- [ ] **B6.** Bump `CACHE_VERSION` in `sw.js` after these changes.
+- [x] **B2. Remove sample fallback data from `assets/config.js`** (84 lines with "Sample"/"Halimbawa"): `services`, `citizensCharter`, `facilities`, `programs`, `projects`, `officials`, `downloads`. Replace with the real verified data Sean provides, or set to `[]` with a friendly empty-state message, the same way announcements and events already work. Fake officials' names and fees must never appear on the official site, even when Google Sheets fails to load.
+- [x] **B3. Unlabeled placeholder text**: `profile.vision`, `profile.mission`, `profile.history` and `luponGuide.hours` / `luponGuide.feeNote` are invented text shown as official. Clear them (hide when blank) or replace with the barangay's real text.
+- [x] **B4. Open Graph image must be an absolute URL** for Facebook/Messenger previews: change `./og-image.png` to `https://poblacion-bacoor.pages.dev/og-image.png` in both `og:image` and `twitter:image` in `index.html`.
+- [x] **B5. `SETUP.md` section 3** lists `hotline_tel`, but `sheets.js` only reads `hall_hotline_tel`. Fix the doc (or accept both keys in code).
+- [x] **B6.** Bump `CACHE_VERSION` in `sw.js` after these changes.
 
 ## C. Already good
 
