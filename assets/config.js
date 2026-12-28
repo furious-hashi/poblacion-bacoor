@@ -12,9 +12,9 @@
    BARANGAY_CONFIG below and shows a small "Offline data" note.
    ========================================================================= */
 const SHEET_URLS = {
-  announcementsForm: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=1545734073&single=true&output=csv",
+  announcementsForm: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=1603569334&single=true&output=csv",
   Settings: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=1977385558&single=true&output=csv",
-  Announcements: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=0&single=true&output=csv",
+  Announcements: "", /* old tab, no longer used */
   Hotlines: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=2088998076&single=true&output=csv",
   Officials: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=1500684235&single=true&output=csv",
   Projects: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqoUFiOVsDQIXHvU2TkDS8AOz2FvzMy9RauxdFErwVyrmWw6slCIHpUN0wDMtE8eFIz496sK4nRXaS/pub?gid=1487313536&single=true&output=csv",
@@ -45,9 +45,7 @@ const REPORT_API_URL = "";
    Legacy fallback: If publishing raw Form Responses (with Email Address),
    emails are verified against SHA-256 hashes below so staff emails are never
    exposed in plaintext HTML source code. */
-const ALLOWED_POSTER_HASHES = [
-  "8115e95aeb72a02787f1e56191e72f417eb836a1316e4b1b1bc7427b86a05222"
-];
+const ALLOWED_POSTER_HASHES = [];
 const ALLOWED_POSTERS = [];
 
 /* =========================================================================
