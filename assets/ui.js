@@ -243,6 +243,8 @@ function playViewEntrance(viewChanged) {
   main.classList.remove("is-entering");
   void main.offsetWidth;
   main.classList.add("is-entering");
+  /* Drop the class when done, or every later redraw would replay the entrance */
+  setTimeout(() => main.classList.remove("is-entering"), 300);
 
   if (revealObserver) revealObserver.disconnect();
   revealObserver = new IntersectionObserver((entries) => {
@@ -260,3 +262,42 @@ function playViewEntrance(viewChanged) {
     revealObserver.observe(el);
   });
 }
+
+/* -------------------------------------------------------------------------
+   Press feedback. CSS dips a control while it is held; this eases it back on
+   release. Many taps redraw their own button, so when the tapped element is
+   gone the ease-back plays on its replacement instead.
+   ------------------------------------------------------------------------- */
+const PRESSABLE = "button, .btn, .quick-tile, .hotline-call, .urgent-link, .drawer-link, .dropdown-link, .nav-trigger, .search-result-item, .bottom-tab";
+const FILTER_ATTRS = ["data-project-filter", "data-bfdp-filter", "data-safety-tab", "data-report-tab"];
+const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+function findRedrawn(el) {
+  if (el.isConnected) return el;
+  if (el.id) return document.getElementById(el.id);
+  const attr = FILTER_ATTRS.find((a) => el.hasAttribute(a));
+  if (attr) return document.querySelector(`[${attr}="${CSS.escape(el.getAttribute(attr))}"]`);
+  if (el.classList.contains("bottom-tab")) return document.querySelector(`.bottom-tab[href="${CSS.escape(el.getAttribute("href"))}"]`);
+  return null;
+}
+
+/* iOS Safari only applies :active styles when a touch listener exists */
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+document.addEventListener("click", (e) => {
+  const pressed = e.target.closest && e.target.closest(PRESSABLE);
+  if (!pressed || pressed.classList.contains("photo-btn")) return;
+  if (!pressed.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /* Wait out the redraw (tab links redraw one task later, on hashchange) */
+  setTimeout(() => requestAnimationFrame(() => {
+    const el = findRedrawn(pressed);
+    if (!el) return;
+    const target = el.classList.contains("bottom-tab") ? el.querySelector("svg") : el;
+    target.animate({ scale: [0.95, 1] }, { duration: 260, easing: EASE_OUT });
+    if (!FILTER_ATTRS.some((a) => el.hasAttribute(a))) return;
+    let next = el.closest(".filter-bar").nextElementSibling;
+    for (; next; next = next.nextElementSibling) {
+      next.animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 260, easing: EASE_OUT });
+    }
+  }), 0);
+}, true);
