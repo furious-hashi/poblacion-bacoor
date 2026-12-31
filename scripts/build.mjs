@@ -16,7 +16,8 @@ const ROOT_FILES = [
   "pwa-192x192.png",
   "pwa-512x512.png",
   "pwa-maskable-512x512.png",
-  "og-image.png"
+  "og-image.png",
+  "_headers"
 ];
 
 fs.rmSync(distDir, { recursive: true, force: true });
@@ -31,11 +32,12 @@ for (const file of ROOT_FILES) {
   }
 }
 
-const assetsSrc = path.join(rootDir, "assets");
-const assetsDest = path.join(distDir, "assets");
-if (fs.existsSync(assetsSrc)) {
-  fs.cpSync(assetsSrc, assetsDest, { recursive: true, force: true });
-  copiedFiles += fs.readdirSync(assetsDest).length;
+// functions/ is not copied: Cloudflare Pages reads it from the project root.
+for (const dir of ["assets", "attendance"]) {
+  const src = path.join(rootDir, dir);
+  if (!fs.existsSync(src)) continue;
+  fs.cpSync(src, path.join(distDir, dir), { recursive: true, force: true });
+  copiedFiles += fs.readdirSync(src, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
 }
 
 console.log(`Built Barangay Poblacion portal into dist/ (${copiedFiles} files).`);

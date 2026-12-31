@@ -29,3 +29,30 @@ These are done in the Google Sheet, not in code.
 - Report form shows an honest notice when the backend is not set (no fake reference numbers).
 - Optional sections hide automatically until linked.
 - `ConcernDesk.gs` has random IDs, locking, formula-injection protection, rate limits and privacy-minimal tracking.
+
+## D. Attendance system (added Dec 31, 2026)
+
+**Status:** built and tested with a simulated Google Sheet, Cloudflare's local runtime and a real browser. Not yet set up on the barangay's accounts or tried on real WiFi.
+
+**Next:** follow `google-apps-script/attendance/SETUP.md`.
+
+**How it works:** phone > `functions/api/attendance.js` (is this a building's WiFi?) > `Attendance.gs` (is this the official's phone and PIN?) > private Google Sheet.
+
+**Decisions to keep**
+- Officials use their own registered phones, only on the WiFi of Daang Bukid, Campo Santo or Tabing Dagat.
+- Server time only. One row per shift. A missing Time Out is never invented. No offline queue.
+- Corrections need a reason and go to `AuditLog`. Nothing is deleted: wrong shifts are voided.
+- A shift counts on the day it started. Days Present counts dates, not shifts.
+- The phone token lives only in an HttpOnly cookie, never in localStorage, so it cannot be copied to another phone.
+- The Building In-Charge signs in with their own registered phone and PIN. This replaced the planned setup codes and Cloudflare Access.
+- The Admin Panel runs inside the Sheet, so Google's own login protects it. Never add `doGet`.
+- The attendance Sheet stays separate from the website's published content Sheet.
+
+**Not built yet:** public "Officials on Duty" list (leave Tanods out), QR IDs.
+
+**Before real use (not code)**
+- [ ] Barangay owns the Google, Cloudflare and GitHub accounts
+- [ ] A second person can reach the Google account
+- [ ] Punong Barangay approves it in writing; Secretary and Treasurer accept the DTR layout
+- [ ] Barangay confirms the privacy notice contact and how long records are kept
+- [ ] One month beside the paper logbook

@@ -15,12 +15,17 @@ Mobile-first, bilingual (**Filipino / English**), offline-ready static civic por
 │   ├── ui.js                  # Photos + lightbox, officials chart, hotline list, empty states, animations
 │   └── app.js                  # Routing, views, live PH hall status, search, QR & PWA logic
 ├── photo-tool.html             # Staff page: crops photos to the right size (not linked from the public menu)
+├── attendance/                 # Staff Time In / Time Out pages (not linked from the public menu)
+├── functions/api/              # Cloudflare Functions for attendance (WiFi check, phone cookie)
+├── _headers                    # Security headers for /attendance/*
 ├── sw.js                       # Offline-first PWA Service Worker (auto-updates on deploy)
 ├── manifest.json               # Web App Manifest
 ├── icon.svg, pwa-*.png, ...    # Favicons, PWA app icons, and Open Graph preview image
 ├── google-apps-script/
 │   ├── ConcernDesk.gs          # Free Google Apps Script backend for Concern Reporting & Tracking
-│   └── SETUP.md                # Step-by-step setup for Sheets tabs, Settings keys, & ConcernDesk
+│   ├── SETUP.md                # Step-by-step setup for Sheets tabs, Settings keys, & ConcernDesk
+│   └── attendance/             # Attendance backend, Admin Panel, SETUP.md and GUIDE.md
+├── tests/                      # Attendance tests (npm test)
 └── scripts/
     ├── build.mjs               # Zero-dependency copy build into dist/ (optional for CI hosts)
     └── dev.mjs                 # Zero-dependency local preview server
@@ -38,6 +43,7 @@ No `npm install` is needed — requires only Node.js (or any static web server):
 
 ```bash
 npm run dev      # Starts local preview server on http://127.0.0.1:3000
+npm test         # Runs the attendance tests against a simulated Google Sheet
 npm run check    # Verifies JavaScript syntax across all modules & sw.js
 npm run build    # Copies static site cleanly into dist/
 ```
@@ -47,3 +53,5 @@ npm run build    # Copies static site cleanly into dist/
 - **Cloudflare Pages (Static / No Build Step):** Connect this repo with **Build command:** *(empty)* and **Output directory:** `/`.
 - **Cloudflare Pages / Netlify / Vercel (With Build Command):** **Build command:** `npm run build` and **Output directory:** `dist`.
 - **GitHub Pages:** Enable GitHub Pages from branch `main`, folder `/ (root)`.
+
+**Attendance needs Cloudflare Pages**, because it uses `functions/`. The other hosts run only the public website. See [`google-apps-script/attendance/SETUP.md`](./google-apps-script/attendance/SETUP.md).

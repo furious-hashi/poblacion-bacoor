@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Attendance — Barangay Poblacion, City of Bacoor</title>
+    <meta name="theme-color" content="#0038A8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Attendance" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/attendance/manifest.json" />
+    <link rel="stylesheet" href="/attendance/assets/attendance.css?v=2.0.0" />
+  </head>
+  <body>
+    <header class="bp-header">
+      <div class="bp-header-inner">
+        <div class="bp-brand"><img src="/assets/seal.png" alt="" width="32" height="32" />Barangay Poblacion</div>
+        <div class="bp-wifi-line">
+          <span id="wifiDot" class="bp-wifi-dot" aria-hidden="true"></span>
+          <span id="siteMeta" class="bp-wifi-text">Checking WiFi…</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="testNotice" class="bp-testing-banner" role="status" hidden>
+      TEST MODE — Huwag gamitin sa totoong attendance
+    </div>
+
+    <main class="bp-main">
+      <!-- Loading -->
+      <section id="screenLoading" class="bp-panel">
+        <h1 class="bp-title">Naglo-load…</h1>
+        <p class="bp-subtitle">Sinusuri ang WiFi ng Barangay. <span class="bp-en">Checking the Barangay WiFi.</span></p>
+      </section>
+
+      <!-- Blocked / Offline -->
+      <section id="screenBlocked" class="bp-panel" hidden>
+        <div class="bp-error-header">
+          <div class="bp-error-icon" aria-hidden="true">!</div>
+          <div class="bp-error-copy">
+            <h1 id="blockedTitle" class="bp-title">Kailangan ng Barangay WiFi</h1>
+            <p id="blockedMessageFil" class="bp-error-strong"></p>
+            <p id="blockedMessageEn" class="bp-subtitle"></p>
+          </div>
+        </div>
+        <button id="btnRetryNetwork" type="button" class="bp-btn bp-btn-primary">
+          Subukan Muli <span class="bp-en">Try Again</span>
+        </button>
+        <a id="inChargeLink" class="bp-link-block" href="/attendance/site-ip/" hidden>
+          Building In-Charge: ayusin ang WiFi
+          <span class="bp-en">Fix the building WiFi</span>
+        </a>
+      </section>
+
+      <!-- Opened inside Messenger or Facebook, where registration would be lost -->
+      <section id="screenInApp" class="bp-panel" hidden>
+        <h1 class="bp-title">Buksan sa Chrome o Safari <span class="bp-en">Open in Chrome or Safari</span></h1>
+        <p class="bp-text">
+          Nasa loob ka ng Messenger o Facebook. Pindutin ang <strong>menu (⋯ o ⋮)</strong>, tapos piliin ang <strong>Open in browser</strong>.
+        </p>
+        <p class="bp-subtitle">You are inside Messenger or Facebook. Tap the menu, then choose Open in browser.</p>
+      </section>
+
+      <!-- iPhone: the Home Screen icon keeps its own storage, so it must be added BEFORE registering -->
+      <section id="screenIosInstall" class="bp-panel" hidden>
+        <h1 class="bp-title">Unahin ito sa iPhone <span class="bp-en">Do this first on iPhone</span></h1>
+        <ol class="bp-steps">
+          <li>Pindutin ang <strong>Share</strong> button.<span>Tap the Share button.</span></li>
+          <li>Piliin ang <strong>Add to Home Screen</strong>.<span>Choose Add to Home Screen.</span></li>
+          <li>Isara ito at buksan ang bagong <strong>Attendance</strong> icon.<span>Close this, then open the new Attendance icon.</span></li>
+          <li>Doon ilagay ang code mula sa ICT Admin.<span>Enter the ICT Admin's code there.</span></li>
+        </ol>
+      </section>
+
+      <!-- Register this phone with a one-time code -->
+      <section id="screenRegister" class="bp-panel" hidden>
+        <div>
+          <h1 class="bp-title">Irehistro ang Telepono <span class="bp-en">Register This Phone</span></h1>
+          <p class="bp-subtitle">Isang beses lang ito. Humingi ng code sa ICT Admin. <span class="bp-en">You do this once. Ask the ICT Admin for a code.</span></p>
+        </div>
+        <form id="registerForm" class="bp-form" novalidate>
+          <div class="bp-field">
+            <label for="pairCode" class="bp-label-sm">Code mula sa ICT Admin <span class="bp-en">Code from the ICT Admin</span></label>
+            <input id="pairCode" class="bp-input bp-input-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC-123" />
+          </div>
+          <div class="bp-field">
+            <label for="registerPin" class="bp-label-sm">Iyong PIN <span class="bp-en">Your PIN</span></label>
+            <input id="registerPin" class="bp-input bp-input-code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" />
+            <p class="bp-helper-text bp-left">Backup phone ng gusali? Iwanang blangko ang PIN. <span class="bp-en">For a building's backup phone, leave the PIN blank.</span></p>
+          </div>
+          <p id="registerError" class="bp-inline-error" role="alert" hidden></p>
+          <button id="btnRegister" type="submit" class="bp-btn bp-btn-primary">Irehistro <span class="bp-en">Register</span></button>
+        </form>
+      </section>
+
+      <section id="screenRegistered" class="bp-panel" hidden>
+        <div class="bp-confirm-hero">
+          <div class="bp-confirm-check" aria-hidden="true">&#10003;</div>
+          <h1 class="bp-title">Nakarehistro na! <span class="bp-en">Registered</span></h1>
+          <p id="registeredName" class="bp-confirm-official bp-wrap"></p>
+        </div>
+        <p id="installTip" class="bp-notice" hidden>
+          Para mabilis buksan: pindutin ang menu (⋮) ng Chrome, tapos <strong>Add to Home screen</strong>. <span class="bp-en">For quick access, tap Chrome's menu, then Add to Home screen.</span>
+        </p>
+        <button id="btnRegisteredDone" type="button" class="bp-btn bp-btn-primary">Magpatuloy <span class="bp-en">Continue</span></button>
+      </section>
+
+      <!-- Screen 1A: Select Name First (Keypad Hidden Until Name Is Chosen) -->
+      <section id="screenSelectName" class="bp-panel" hidden>
+        <h1 class="bp-title">Piliin ang Pangalan <span class="bp-en">Select your name</span></h1>
+
+        <div class="bp-field">
+          <label for="officialSearch" class="bp-label-sm">
+            Hanapin ang pangalan <span class="bp-en">Search</span>
+          </label>
+          <input
+            id="officialSearch"
+            type="search"
+            class="bp-input"
+            autocomplete="off"
+            placeholder="Hal. Dela Cruz"
+          />
+        </div>
+
+        <ul id="officialList" class="bp-list" role="listbox" aria-label="List of Officials"></ul>
+      </section>
+
+      <!-- Screen 1B: Name Selected -> Compact PIN Entry (Fits 360x740 Without Scroll) -->
+      <section id="screenPin" class="bp-panel bp-panel-compact" hidden>
+        <div class="bp-selected-box">
+          <div id="selectedOfficialName" class="bp-selected-name"></div>
+          <div class="bp-selected-subrow">
+            <span id="selectedOfficialMeta" class="bp-meta"></span>
+            <button id="btnChangeOfficial" type="button" class="bp-link-inline">
+              Palitan <span class="bp-en">Change</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bp-pin-block">
+          <div class="bp-pin-header">
+            <span class="bp-pin-label">Ilagay ang PIN <span class="bp-en">Enter your PIN</span></span>
+            <span id="pinCountLabel" class="bp-pin-count">0 / 6</span>
+          </div>
+          <div id="pinDisplay" class="bp-pin-dots" aria-live="polite" aria-label="PIN digits"></div>
+        </div>
+
+        <div id="pinKeypad" class="bp-keypad" role="group" aria-label="PIN Keypad"></div>
+
+        <p class="bp-keypad-hint">Keyboard / numpad: 0–9, Backspace, Esc, Enter</p>
+
+        <p id="authError" class="bp-inline-error" role="alert" hidden></p>
+
+        <div class="bp-continue-wrap">
+          <button id="btnContinue" type="button" class="bp-btn bp-btn-primary bp-btn-compact" disabled>
+            Magpatuloy <span class="bp-en">Continue</span>
+          </button>
+          <p id="pinHelperText" class="bp-helper-text">
+            4 hanggang 6 na numero <span class="bp-en">4 to 6 digits</span>
+          </p>
+        </div>
+
+        <details class="bp-privacy-disclosure">
+          <summary>Privacy Notice (RA 10173)</summary>
+          <ul class="bp-privacy-list">
+            <li>
+              <strong>Sino ang may hawak ng datos / Who holds your data:</strong>
+              Barangay Poblacion, Bacoor City, Cavite.
+            </li>
+            <li>
+              <strong>Ano ang itinatala / What is recorded:</strong>
+              pangalan, posisyon, oras ng Time In at Time Out, gusali, at uri ng nakarehistrong telepono. Para sa seguridad, itinatala rin ang network address kapag na-block ang nakarehistrong telepono. Walang GPS o litrato. /
+              your name, position, Time In and Time Out times, building, and type of registered phone. For security, the network address is also recorded when a registered phone is blocked. No GPS or photos.
+            </li>
+            <li>
+              <strong>Para saan / Purpose:</strong>
+              opisyal na attendance at honoraria lamang. / official attendance and honoraria records only.
+            </li>
+            <li>
+              <strong>Gaano katagal / How long:</strong>
+              ang attendance ay itinatago hangga't kailangan para sa honoraria at audit; ang security logs ay binubura pagkalipas ng 60 araw. /
+              attendance records are kept as long as needed for honoraria and audit; security logs are deleted after 60 days.
+            </li>
+            <li>
+              <strong>Tanong o pagwawasto / Questions or corrections:</strong>
+              Office of the Barangay Secretary (Data Protection Officer).
+            </li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- Screen 2: Single Action (TIME IN #15803D or TIME OUT #C2410C) -->
+      <section id="screenAction" class="bp-panel" hidden>
+        <div class="bp-identity-block">
+          <div id="actionOfficialName" class="bp-title bp-wrap"></div>
+          <div id="actionOfficialMeta" class="bp-meta"></div>
+        </div>
+
+        <div id="staleShiftNotice" class="bp-notice" hidden>
+          Hindi ka naka-Time Out sa nakaraang shift. Ipaalam sa Barangay Secretary para maitama. <span class="bp-en">You did not Time Out on your last shift. Please inform the Barangay Secretary to correct it.</span>
+        </div>
+
+        <div id="openShiftInfo" class="bp-shift-box" hidden>
+          <div class="bp-shift-label">Naka-Time In mula <span class="bp-en">Timed in since</span></div>
+          <div id="openShiftTime" class="bp-shift-time"></div>
+          <div id="openShiftSite" class="bp-meta"></div>
+        </div>
+
+        <p id="actionError" class="bp-inline-error" role="alert" hidden></p>
+
+        <button id="btnTimeIn" type="button" class="bp-btn bp-btn-success bp-btn-giant" hidden>
+          <span class="bp-btn-giant-primary">MAG-TIME IN</span>
+          <span class="bp-btn-giant-secondary">TIME IN</span>
+        </button>
+
+        <button id="btnTimeOut" type="button" class="bp-btn bp-btn-timeout bp-btn-giant" hidden>
+          <span class="bp-btn-giant-primary">MAG-TIME OUT</span>
+          <span class="bp-btn-giant-secondary">TIME OUT</span>
+        </button>
+
+        <button id="btnBackToAuth" type="button" class="bp-btn bp-btn-secondary">
+          Bumalik <span class="bp-en">Back</span>
+        </button>
+      </section>
+
+      <!-- Screen 3: Confirmation Receipt -->
+      <section id="screenConfirm" class="bp-panel" hidden>
+        <div class="bp-confirm-hero">
+          <div id="confirmCheckCircle" class="bp-confirm-check" aria-hidden="true">&#10003;</div>
+          <h1 id="confirmTitle" class="bp-title"></h1>
+          <div class="bp-confirm-time-box">
+            <div class="bp-shift-label">Oras <span class="bp-en">Time</span></div>
+            <div id="confirmTime" class="bp-confirm-time"></div>
+          </div>
+        </div>
+
+        <p id="confirmOfficial" class="bp-confirm-official bp-wrap"></p>
+
+        <dl class="bp-receipt">
+          <div class="bp-receipt-row">
+            <dt>Gusali <span class="bp-en">Building</span></dt>
+            <dd id="confirmSite"></dd>
+          </div>
+          <div id="confirmHoursRow" class="bp-receipt-row" hidden>
+            <dt>Oras ng trabaho <span class="bp-en">Hours worked</span></dt>
+            <dd id="confirmHours"></dd>
+          </div>
+        </dl>
+
+        <p id="confirmResetNote" class="bp-meta bp-center"></p>
+
+        <button id="btnDone" type="button" class="bp-btn bp-btn-primary">
+          Tapos Na <span class="bp-en">Done</span>
+        </button>
+      </section>
+    </main>
+
+    <script src="/attendance/assets/api-client.js?v=2.0.0"></script>
+    <script src="/attendance/assets/official.js?v=2.0.0"></script>
+  </body>
+</html>
