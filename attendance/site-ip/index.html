@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Building WiFi — Barangay Poblacion Attendance</title>
+    <meta name="theme-color" content="#0038A8" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" />
+    <link rel="stylesheet" href="/attendance/assets/attendance.css?v=2.0.0" />
+  </head>
+  <body>
+    <header class="bp-header">
+      <div class="bp-header-inner">
+        <div class="bp-brand"><img src="/assets/seal.png" alt="" width="32" height="32" />Building WiFi</div>
+      </div>
+    </header>
+    <main class="bp-main">
+      <section class="bp-panel">
+        <h1 class="bp-title">Network mo ngayon <span class="bp-en">Your network now</span></h1>
+        <div class="bp-site-card">
+          <dl>
+            <dt>Internet provider</dt>
+            <dd id="nowIsp">…</dd>
+            <dt>IPv4</dt>
+            <dd id="nowIpv4">…</dd>
+            <dt>IPv6</dt>
+            <dd id="nowIpv6">…</dd>
+          </dl>
+        </div>
+
+        <p id="message" class="bp-inline-error" role="alert" hidden></p>
+        <p id="success" class="bp-ok" role="status" hidden></p>
+
+        <p id="noPhone" class="bp-notice" hidden>
+          Hindi nakarehistro ang teleponong ito bilang In-Charge. Puwedeng i-type ng ICT Admin ang mga address sa itaas sa Admin Panel.
+          <span class="bp-en">This phone is not registered to an In-Charge. The ICT Admin can type the addresses above into the Admin Panel.</span>
+        </p>
+
+        <form id="pinForm" class="bp-form" hidden novalidate>
+          <p class="bp-text">Siguraduhing nasa loob ka ng gusali at nakakonekta sa WiFi nito, <strong>hindi mobile data</strong>. <span class="bp-en">Be inside the building and on its WiFi, not mobile data.</span></p>
+          <div class="bp-field">
+            <label for="pin" class="bp-label-sm">Iyong PIN <span class="bp-en">Your PIN</span></label>
+            <input id="pin" class="bp-input bp-input-code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" />
+          </div>
+          <button id="btnPin" type="submit" class="bp-btn bp-btn-primary">Magpatuloy <span class="bp-en">Continue</span></button>
+        </form>
+
+        <div id="sites" class="bp-form" hidden></div>
+        <a class="bp-link-block" href="/attendance/">Bumalik sa Attendance <span class="bp-en">Back to Attendance</span></a>
+      </section>
+    </main>
+    <script src="/attendance/assets/api-client.js?v=2.0.0"></script>
+    <script src="/attendance/assets/site-ip.js?v=2.0.0"></script>
+  </body>
+</html>

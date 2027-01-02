@@ -9,7 +9,7 @@
    - Bump CACHE_VERSION (e.g. "v3" -> "v4") whenever you also replace icons,
      manifest.json, or sw.js so older caches are automatically deleted.
    ============================================================================ */
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 const APP_CACHE = `brgy-poblacion-app-${CACHE_VERSION}`;
 const DATA_CACHE = `brgy-poblacion-data-${CACHE_VERSION}`;
 
@@ -78,6 +78,11 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   const isSameOrigin = url.origin === self.location.origin;
+
+  /* 0. Staff attendance always goes straight to the network. It must never be served
+        from the cache, and its page must never be saved as the website's offline home page */
+  if (isSameOrigin && (url.pathname.startsWith("/attendance") || url.pathname.startsWith("/api/"))) return;
+
   const isHtmlDocument =
     req.mode === "navigate" ||
     (isSameOrigin && (url.pathname === "/" || url.pathname.endsWith("/index.html")));
@@ -92,7 +97,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(new Request(req.url, { cache: "no-cache" }))
         .then((res) => {
-          if (res && res.ok) {
+          /* Only the home page is the offline fallback, not other pages such as photo-tool.html */
+          const isHome = url.pathname === "/" || url.pathname.endsWith("/index.html");
+          if (res && res.ok && isHome) {
             const copyForIndex = res.clone();
             const copyForRoot = res.clone();
             caches.open(APP_CACHE).then((cache) => {
@@ -103,7 +110,9 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match("./index.html").then((cached) => cached || caches.match("./"))
+          /* "./" first: Cloudflare redirects /index.html to "/", and browsers refuse to
+             open a saved redirect as a page */
+          caches.match("./").then((cached) => cached || caches.match("./index.html"))
         )
     );
     return;

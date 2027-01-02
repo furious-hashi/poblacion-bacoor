@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<!-- Barangay Poblacion Attendance: Admin Panel. In Apps Script, add this as an HTML file named AdminPanel. -->
+<html>
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+  :root { --blue:#0038A8; --blue-dark:#00287A; --gold:#FCD116; --line:#cbd5e1; --soft:#eff6ff; --text:#0f172a; --muted:#475569; --red:#b91c1c; --green:#166534; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); background: #fff; }
+  h2 { font-size: 17px; margin: 0; color: var(--blue-dark); }
+  h3 { font-size: 14px; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding: 0 12px; position: sticky; top: 0; background: #fff; z-index: 2; }
+  nav button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--blue); border-color: var(--blue); }
+  main { padding: 14px 16px 32px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--soft); }
+  .btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.main:hover { background: var(--blue-dark); }
+  .btn.danger { color: var(--red); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+  input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; }
+  label { display: block; font-weight: 600; font-size: 13px; }
+  label input, label select, label textarea { font-weight: 400; margin-top: 3px; }
+  label.check { display: flex; gap: 8px; align-items: center; }
+  label.check input { width: auto; margin: 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > label { flex: 1 1 150px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .bar input { max-width: 280px; }
+  .side { border: 1px solid var(--line); border-radius: 12px; padding: 14px; position: sticky; top: 56px; }
+  .stack { display: grid; gap: 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; }
+  .list th { text-align: left; font-size: 12.5px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .list td { padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .list tr[data-id] { cursor: pointer; }
+  .list tr[data-id]:hover, .list tr.on { background: var(--soft); }
+  .list button.name { background: none; border: 0; padding: 0; font-weight: 600; text-align: left; cursor: pointer; color: var(--blue-dark); }
+  .time { white-space: nowrap; }
+  .warn { color: #92400e; font-weight: 600; }
+  .bad { color: var(--red); font-weight: 600; }
+  .good { color: var(--green); font-weight: 600; }
+  .code { font: 700 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .08em; color: var(--blue-dark); text-align: center; padding: 10px; background: var(--soft); border-radius: 10px; }
+  .sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .site { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 10px; max-width: 80%; z-index: 5; }
+  #toast.bad { background: var(--red); color: #fff; }
+
+  /* Printed pages */
+  .page { font: 12px/1.35 Arial, sans-serif; color: #000; max-width: 720px; margin: 0 auto 24px; }
+  .page header { text-align: center; margin-bottom: 8px; }
+  .page h1 { font-size: 15px; margin: 6px 0; }
+  .page table { font-size: 11px; }
+  .page th, .page td { border: 1px solid #000; padding: 2px 4px; text-align: center; }
+  .page td.l, .page th.l { text-align: left; }
+  .dtr { table-layout: fixed; }
+  .dtr th, .dtr td { height: 19px; }
+  .dtr th:first-child { width: 7%; }
+  .dtr th:nth-child(6) { width: 11%; }
+  .dtr th:last-child { width: 24%; }
+  .page .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; }
+  .page .sign div { border-top: 1px solid #000; text-align: center; padding-top: 3px; }
+  .page .meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    nav, .noprint, #toast { display: none !important; }
+    main { padding: 0; }
+    .page { break-after: page; margin: 0; max-width: none; }
+    .page:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<nav role="tablist">
+  <button role="tab" data-tab="officials" aria-selected="true">Officials</button>
+  <button role="tab" data-tab="buildings">Buildings</button>
+  <button role="tab" data-tab="shifts">Attendance</button>
+  <button role="tab" data-tab="reports">Reports</button>
+</nav>
+<main>
+  <p id="loading">Loading…</p>
+  <p id="testMode" class="note noprint" hidden><strong>Test mode is on.</strong> Phones are not being checked. For real attendance, set <strong>EnforceDeviceBinding</strong> to TRUE in the Settings tab.</p>
+
+  <section id="officials" hidden>
+    <div class="split">
+      <div>
+        <div class="bar"><input id="offSearch" type="search" placeholder="Search name or position" aria-label="Search officials"><button class="btn main" id="addOfficial">Add official</button></div>
+        <table class="list"><thead><tr><th>Name</th><th>Building</th><th>Phones</th><th>Status</th></tr></thead><tbody id="offRows"></tbody></table>
+      </div>
+      <div class="side" id="offSide"></div>
+    </div>
+  </section>
+
+  <section id="buildings" hidden>
+    <div id="blocked"></div>
+    <div class="sites" id="siteCards"></div>
+    <p class="muted" style="margin-top:12px">To see a building's addresses, open the website's <strong>/attendance/site-ip/</strong> page on a phone connected to that building's WiFi.</p>
+  </section>
+
+  <section id="shifts" hidden>
+    <div class="split">
+      <div>
+        <form class="row" id="shiftSearch" style="margin-bottom:10px">
+          <label>From<input type="date" name="from" required></label>
+          <label>To<input type="date" name="to" required></label>
+          <label>Official<select name="officialId" class="offSelect" data-all="Everyone"></select></label>
+          <button class="btn main">Show</button>
+        </form>
+        <table class="list"><thead><tr><th>Name</th><th>Time In</th><th>Time Out</th><th>Hours</th><th>Status</th></tr></thead><tbody id="shiftRows"></tbody></table>
+      </div>
+      <div class="side" id="shiftSide"></div>
+    </div>
+  </section>
+
+  <section id="reports" hidden>
+    <form class="row noprint" id="reportForm">
+      <label>Month<input type="month" name="month" required></label>
+      <label>Report<select name="kind"><option value="dtr">Daily Time Record (one page each)</option><option value="summary">Monthly summary</option></select></label>
+      <label>Official<select name="officialId" class="offSelect" data-all="Everyone"></select></label>
+      <label>Building<select name="siteName" class="siteSelect" data-all="All buildings"></select></label>
+      <button class="btn main">Show</button>
+    </form>
+    <div class="bar noprint" id="reportTools" style="margin:12px 0" hidden>
+      <button class="btn main" id="printBtn">Print or save as PDF</button>
+      <button class="btn" id="newTabBtn">Open in a new tab</button>
+      <button class="btn" id="toSheetBtn">Copy summary to the Reports tab</button>
+    </div>
+    <div id="report" style="margin-top:14px"></div>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var db = null;
+  var selected = null;
+  var shifts = [];
+  var report = null;
+  var toastTimer;
+
+  /** Small safe element builder. Text is always set as text, so names cannot run as code. */
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'on') Object.keys(props.on).forEach(function (ev) { node.addEventListener(ev, props.on[ev]); });
+      else if (k === 'attr') Object.keys(props.attr).forEach(function (a) { node.setAttribute(a, props.attr[a]); });
+      else node[k] = props[k];
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      [].concat(arguments[i]).forEach(function (c) { if (c !== null && c !== undefined) node.append(c); });
+    }
+    return node;
+  }
+  function field(label, input) { return el('label', {}, label, input); }
+  function options(select, list, value) {
+    select.replaceChildren.apply(select, list.map(function (o) { return el('option', { value: o[0], textContent: o[1], selected: o[0] === value }); }));
+    return select;
+  }
+
+  function toast(text, bad) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = text;
+    $('toast').className = bad ? 'bad' : '';
+    $('toast').hidden = false;
+    toastTimer = setTimeout(function () { $('toast').hidden = true; }, bad ? 8000 : 4000);
+  }
+
+  function call(name, args, button) {
+    if (button) button.disabled = true;
+    return new Promise(function (resolve) {
+      var done = function (res) {
+        if (button) button.disabled = false;
+        if (!res || !res.ok) toast((res && res.message) || 'No answer from Google. Please try again.', true);
+        resolve(res && res.ok ? res.data : null);
+      };
+      google.script.run.withSuccessHandler(done)
+        .withFailureHandler(function (err) { done({ ok: false, message: err && err.message }); })
+        .adminCall(name, args || {});
+    });
+  }
+
+  /** The first click asks, the second click does it. */
+  function confirmButton(label, question, className, action) {
+    var b = el('button', { type: 'button', className: 'btn ' + (className || ''), textContent: label });
+    b.addEventListener('click', function () {
+      if (b.dataset.armed) { action(b); return; }
+      b.dataset.armed = '1';
+      b.textContent = question;
+      setTimeout(function () { if (b.isConnected) { delete b.dataset.armed; b.textContent = label; } }, 6000);
+    });
+    return b;
+  }
+
+  function reload() {
+    return call('load').then(function (data) {
+      if (!data) return;
+      db = data;
+      $('loading').hidden = true;
+      $('testMode').hidden = !db.testMode;
+      var names = db.officials.map(function (o) { return [o.officialId, o.fullName + (o.active ? '' : ' (inactive)')]; });
+      document.querySelectorAll('.offSelect').forEach(function (s) { options(s, [['', s.dataset.all]].concat(names), s.value); });
+      document.querySelectorAll('.siteSelect').forEach(function (s) {
+        options(s, [['', s.dataset.all]].concat(db.sites.map(function (x) { return [x.siteName, x.siteName]; })), s.value);
+      });
+      drawOfficials();
+      drawBuildings();
+    });
+  }
+
+  // ---------------------------------------------------------------- Officials
+  function siteName(id) {
+    if (id === 'ROVING') return 'Roving';
+    var s = db.sites.filter(function (x) { return x.siteId === id; })[0];
+    return s ? s.siteName : '';
+  }
+
+  function drawOfficials() {
+    var q = $('offSearch').value.trim().toLowerCase();
+    var rows = db.officials.filter(function (o) { return (o.fullName + ' ' + o.position + ' ' + o.officialId).toLowerCase().indexOf(q) !== -1; });
+    $('offRows').replaceChildren.apply($('offRows'), rows.map(function (o) {
+      var phones = o.phones.filter(Boolean).length;
+      var status = !o.active ? el('span', { className: 'muted', textContent: 'Inactive' })
+        : o.locked ? el('span', { className: 'bad', textContent: 'PIN locked' })
+        : o.onDuty ? el('span', { className: 'good', textContent: 'On duty' }) : 'Active';
+      return el('tr', { className: selected === o.officialId ? 'on' : '', attr: { 'data-id': o.officialId }, on: { click: function () { selected = o.officialId; drawOfficials(); showOfficial(o); } } },
+        el('td', {}, el('button', { type: 'button', className: 'name', textContent: o.fullName }), el('div', { className: 'muted', textContent: o.position })),
+        el('td', { textContent: siteName(o.homeSiteId) }),
+        el('td', {}, phones ? String(phones) : el('span', { className: 'warn', textContent: 'None yet' })),
+        el('td', {}, status));
+    }));
+    if (!rows.length) $('offRows').append(el('tr', {}, el('td', { colSpan: 4, className: 'muted', textContent: db.officials.length ? 'No match.' : 'No officials yet. Click Add official.' })));
+    var current = db.officials.filter(function (o) { return o.officialId === selected; })[0];
+    if (current) showOfficial(current); else if (selected !== 'new') $('offSide').replaceChildren(el('p', { className: 'muted', textContent: 'Choose an official to register a phone, reset a PIN or edit details.' }));
+  }
+
+  function suggestPin() {
+    var a = new Uint32Array(1);
+    for (;;) {
+      crypto.getRandomValues(a);
+      var p = String(1000 + (a[0] % 9000));
+      if (new Set(p).size === 4 && !/^(19|20)/.test(p) && '0123456789876543210'.indexOf(p) === -1 && ['2580', '1357', '2468'].indexOf(p) === -1) return p;
+    }
+  }
+  function pinField(label) {
+    var input = el('input', { inputMode: 'numeric', maxLength: 6, autocomplete: 'off', name: 'pin', required: true });
+    var b = el('button', { type: 'button', className: 'btn', textContent: 'Suggest', on: { click: function () { input.value = suggestPin(); } } });
+    return el('div', { className: 'row' }, field(label, input), b);
+  }
+
+  function profileForm(o) {
+    var form = el('form', { className: 'stack' },
+      field('Full name (Last, First M.)', el('input', { name: 'fullName', value: o ? o.fullName : '', required: true, maxLength: 100 })),
+      el('div', { className: 'grid2' },
+        field('Position', el('input', { name: 'position', value: o ? o.position : '', required: true, maxLength: 60 })),
+        field('Committee (optional)', el('input', { name: 'committee', value: o ? o.committee : '', maxLength: 80 }))),
+      field('Home building', options(el('select', { name: 'homeSiteId' }), db.sites.map(function (s) { return [s.siteId, s.siteName]; }).concat([['ROVING', 'Roving (all buildings)']]), o ? o.homeSiteId : db.sites[0].siteId)),
+      o ? el('label', { className: 'check' }, el('input', { type: 'checkbox', name: 'active', checked: o.active }), 'Active (can Time In)') : pinField('PIN, 4 to 6 digits'),
+      el('button', { className: 'btn main', textContent: o ? 'Save details' : 'Add official' }));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form.elements;
+      call('saveOfficial', {
+        officialId: o ? o.officialId : '', fullName: f.fullName.value, position: f.position.value, committee: f.committee.value,
+        homeSiteId: f.homeSiteId.value, active: o ? f.active.checked : true, pin: o ? '' : f.pin.value
+      }, form.lastChild).then(function (d) {
+        if (!d) return;
+        toast(o ? 'Saved.' : 'Added. Next, give them a phone code.');
+        selected = d.officialId;
+        reload();
+      });
+    });
+    return form;
+  }
+
+  function showOfficial(o) {
+    var out = el('div');
+    var phones = el('div', { className: 'stack' }, o.phones.map(function (label, i) {
+      if (!label) return null;
+      return el('div', { className: 'row' }, el('span', { style: 'flex:1', textContent: label }),
+        confirmButton('Remove', 'Remove this phone?', 'danger', function (b) {
+          call('removePhone', { officialId: o.officialId, slot: i + 1 }, b).then(function (d) { if (d) { toast('Phone removed.'); reload(); } });
+        }));
+    }));
+    if (!o.phones.filter(Boolean).length) phones.append(el('p', { className: 'muted', textContent: 'No phone registered yet.' }));
+    var codeBtn = el('button', { type: 'button', className: 'btn main', textContent: 'Get phone code', on: { click: function () {
+      call('pairCode', { officialId: o.officialId }, codeBtn).then(function (d) { if (d) showCode(out, d, 'They open the attendance page on barangay WiFi, then type this code and their PIN.'); });
+    } } });
+    var pinForm = el('form', {}, pinField('New PIN'), el('button', { className: 'btn', style: 'margin-top:8px', textContent: 'Reset PIN' }));
+    pinForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      call('setPin', { officialId: o.officialId, pin: pinForm.elements.pin.value }, pinForm.lastChild).then(function (d) {
+        if (d) { toast('PIN changed. Tell ' + o.fullName + ' in private.'); reload(); }
+      });
+    });
+    $('offSide').replaceChildren(el('h2', { textContent: o.fullName }), el('p', { className: 'muted', textContent: o.officialId }),
+      el('h3', { textContent: 'Phones (up to 2)' }), phones, el('div', { style: 'margin-top:8px' }, codeBtn), out,
+      el('h3', { textContent: 'PIN' }), pinForm, el('h3', { textContent: 'Details' }), profileForm(o));
+  }
+
+  function showCode(holder, d, help) {
+    holder.replaceChildren(el('div', { className: 'code', style: 'margin:10px 0 6px', textContent: d.code }),
+      el('p', { className: 'muted', textContent: 'Works once, for ' + d.minutes + ' minutes. ' + help }));
+  }
+
+  // ---------------------------------------------------------------- Buildings
+  function drawBuildings() {
+    $('blocked').replaceChildren.apply($('blocked'), db.blocked.map(function (b) {
+      var box = el('div', { className: 'note' }, el('strong', { textContent: b.phones + ' registered phone' + (b.phones === 1 ? '' : 's') + ' blocked on ' + (b.isp || 'an unknown network') }),
+        el('div', { className: 'muted', textContent: b.networkKey + ', last at ' + b.last + (b.homes.length ? '. Home building: ' + b.homes.join(', ') : '') }));
+      if (b.mobile) box.append(el('div', { textContent: 'This is mobile data, so blocking it is correct.' }));
+      else if (!b.canAssign) box.append(el('div', { textContent: 'Only one phone so far. It may just be someone at home.' }));
+      else box.append(el('div', { style: 'margin:6px 0' }, 'A building may have a new address. Only save it if you confirmed this with someone there.'),
+        el('div', { className: 'row' }, db.sites.map(function (s) {
+          return confirmButton('Save as ' + s.siteName, 'Sure it is ' + s.siteName + '?', '', function (btn) {
+            call('assignNetwork', { networkKey: b.networkKey, siteId: s.siteId }, btn).then(function (d) { if (d) { toast('Saved.'); reload(); } });
+          });
+        })));
+      return box;
+    }));
+    $('siteCards').replaceChildren.apply($('siteCards'), db.sites.map(siteCard));
+  }
+
+  function siteCard(s) {
+    var people = [['', 'None']].concat(db.officials.filter(function (o) { return o.active; }).map(function (o) { return [o.officialId, o.fullName]; }));
+    var v4 = el('input', { value: s.ipv4, placeholder: '120.29.74.18' });
+    var v6 = el('input', { value: s.ipv6Prefix, placeholder: '2001:4450:812a:4f00::/64' });
+    var c1 = options(el('select'), people, s.inCharge[0] || '');
+    var c2 = options(el('select'), people, s.inCharge[1] || '');
+    var active = el('input', { type: 'checkbox', checked: s.active });
+    var out = el('div');
+    var save = el('button', { type: 'button', className: 'btn main', textContent: 'Save building', on: { click: function () {
+      call('saveSite', { siteId: s.siteId, ipv4: v4.value, ipv6Prefix: v6.value, active: active.checked, inCharge: [c1.value, c2.value] }, save)
+        .then(function (d) { if (d) { toast(s.siteName + ' saved.'); reload(); } });
+    } } });
+    var code = el('button', { type: 'button', className: 'btn', textContent: 'Get backup phone code', on: { click: function () {
+      call('pairCode', { siteId: s.siteId }, code).then(function (d) { if (d) showCode(out, d, 'On the backup phone, at ' + s.siteName + ', type this code and leave the PIN blank.'); });
+    } } });
+    return el('div', { className: 'site' }, el('h2', { textContent: s.siteName }),
+      s.ipv4 || s.ipv6Prefix ? el('div', { className: 'muted', textContent: 'Updated ' + s.lastUpdated + ' by ' + s.updatedBy + (s.isp ? '. ' + s.isp : '') })
+        : el('div', { className: 'bad', textContent: 'No WiFi saved. Everyone here is blocked.' }),
+      field('IPv4', v4), field('IPv6 prefix', v6), field('In-Charge', c1), field('Second In-Charge (optional)', c2),
+      el('label', { className: 'check' }, active, 'Building is in use'), save,
+      el('div', {}, el('h3', { style: 'margin-top:4px', textContent: 'Backup phone' }),
+        s.backupPhone ? el('div', { className: 'row' }, el('span', { style: 'flex:1', textContent: s.backupPhone }), confirmButton('Remove', 'Remove it?', 'danger', function (b) {
+          call('removePhone', { siteId: s.siteId }, b).then(function (d) { if (d) { toast('Backup phone removed.'); reload(); } });
+        })) : code, out));
+  }
+
+  // ---------------------------------------------------------------- Attendance
+  function searchShifts() {
+    var f = $('shiftSearch').elements;
+    return call('findShifts', { from: f.from.value, to: f.to.value, officialId: f.officialId.value }).then(function (list) {
+      if (!list) return;
+      shifts = list;
+      $('shiftRows').replaceChildren.apply($('shiftRows'), shifts.map(function (s) {
+        var tone = s.status === 'Missing Time Out' ? 'bad' : s.status === 'Open' ? 'good' : 'muted';
+        return el('tr', { attr: { 'data-id': s.logId }, on: { click: function () { showShift(s, 'correct'); } } },
+          el('td', {}, el('button', { type: 'button', className: 'name', textContent: s.fullName }), el('div', { className: 'muted', textContent: s.timeInSite + (s.timeOutSite && s.timeOutSite !== s.timeInSite ? ' → ' + s.timeOutSite : '') })),
+          el('td', { className: 'time', textContent: s.timeInText }), el('td', { className: 'time', textContent: s.timeOutText || '—' }), el('td', { textContent: s.hours === '' ? '—' : Number(s.hours).toFixed(2) }),
+          el('td', {}, el('span', { className: tone, textContent: s.status === 'Open' ? 'On duty' : s.status }), s.flags ? el('div', { className: 'muted', textContent: s.flags }) : null));
+      }));
+      if (!shifts.length) $('shiftRows').append(el('tr', {}, el('td', { colSpan: 5, className: 'muted', textContent: 'No attendance on these dates.' })));
+    });
+  }
+
+  function idleShiftSide() {
+    $('shiftSide').replaceChildren(el('p', { className: 'muted', textContent: 'Choose a shift to correct it.' }),
+      el('button', { type: 'button', className: 'btn', textContent: 'Add a shift from the logbook', on: { click: function () { showShift(null, 'add'); } } }));
+  }
+
+  function showShift(s, mode) {
+    var sites = db.sites.map(function (x) { return [x.siteName, x.siteName]; });
+    var who = options(el('select', { name: 'officialId', required: true }), [['', 'Choose…']].concat(db.officials.map(function (o) { return [o.officialId, o.fullName]; })), '');
+    var form = el('form', { className: 'stack' },
+      el('h2', { textContent: s ? s.fullName : 'Add a shift' }),
+      s ? el('p', { className: 'muted', textContent: s.status + (s.remarks ? '. ' + s.remarks : '') }) : el('p', { className: 'muted', textContent: 'For a day with no internet, or a forgotten Time In. Check the paper logbook first.' }),
+      s ? null : field('Official', who),
+      field('Time In', el('input', { type: 'datetime-local', name: 'timeIn', value: s ? s.timeIn : '', required: true })),
+      field('Time In building', options(el('select', { name: 'timeInSite' }), sites, s ? s.timeInSite : sites[0][0])),
+      field('Time Out', el('input', { type: 'datetime-local', name: 'timeOut', value: s ? s.timeOut : '', min: s ? s.timeIn : '' })),
+      field('Time Out building', options(el('select', { name: 'timeOutSite' }), sites, s ? s.timeOutSite || s.timeInSite : sites[0][0])),
+      field('Reason (required)', el('textarea', { name: 'reason', rows: 2, required: true, minLength: 5, placeholder: 'Forgot to Time Out. Checked with the logbook.' })));
+    var saveBtn = el('button', { className: 'btn main', textContent: mode === 'add' ? 'Add shift' : 'Save correction' });
+    var buttons = el('div', { className: 'row' }, saveBtn, el('button', { type: 'button', className: 'btn', textContent: 'Cancel', on: { click: idleShiftSide } }));
+    var send = function (kind, button) {
+      var f = form.elements;
+      if (!form.reportValidity()) return;
+      call('saveShift', {
+        mode: kind, logId: s ? s.logId : '', officialId: s ? s.officialId : f.officialId.value, timeIn: f.timeIn.value, timeOut: f.timeOut.value,
+        timeInSite: f.timeInSite.value, timeOutSite: f.timeOutSite.value, reason: f.reason.value
+      }, button).then(function (d) { if (d) { toast('Saved and recorded in the AuditLog.'); idleShiftSide(); searchShifts(); reload(); } });
+    };
+    if (s && s.status !== 'Voided') buttons.append(confirmButton('Void', 'Remove from reports?', 'danger', function (b) { send('void', b); }));
+    if (s && s.status === 'Voided') saveBtn.textContent = 'Restore with these times';
+    form.append(buttons);
+    form.addEventListener('submit', function (e) { e.preventDefault(); send(mode, saveBtn); });
+    $('shiftSide').replaceChildren(form);
+  }
+
+  // ---------------------------------------------------------------- Reports
+  function pageHeader(title) {
+    return el('header', {}, el('div', { textContent: 'Republic of the Philippines' }), el('div', { textContent: 'City of Bacoor, Cavite' }),
+      el('div', { style: 'font-weight:700', textContent: 'BARANGAY POBLACION' }), el('h1', { textContent: title }));
+  }
+  function cells(tag, list, leftCount) {
+    return el('tr', {}, list.map(function (v, i) { return el(tag, { textContent: v, className: i < (leftCount || 0) ? 'l' : '' }); }));
+  }
+
+  function dtrPage(p) {
+    var byDay = {};
+    p.shifts.forEach(function (s) { (byDay[s.day] = byDay[s.day] || []).push(s); });
+    var body = el('tbody');
+    for (var d = 1; d <= report.daysInMonth; d++) {
+      var list = byDay[d] || [];
+      var time = function (s, key) { return !s ? '' : key === 'in' ? s.timeIn : s.timeOut ? s.timeOut + (s.nextDay ? ' (+1)' : '') : ''; };
+      var hours = list.reduce(function (t, s) { return t + (Number(s.hours) || 0); }, 0);
+      var notes = [];
+      list.forEach(function (s) {
+        if (s.status === 'Missing Time Out') notes.push('No Time Out');
+        if (s.status === 'Open') notes.push('On duty');
+        if (s.status === 'Corrected') notes.push('Corrected');
+      });
+      list.slice(2).forEach(function (s) { notes.push('Also ' + s.timeIn + ' to ' + (time(s, 'out') || '?')); });
+      body.append(cells('td', [d, time(list[0], 'in'), time(list[0], 'out'), time(list[1], 'in'), time(list[1], 'out'), hours ? hours.toFixed(2) : '',
+        notes.filter(function (n, i) { return notes.indexOf(n) === i; }).join('; ')]));
+    }
+    return el('section', { className: 'page' }, pageHeader('DAILY TIME RECORD'),
+      el('div', { className: 'meta' }, el('div', {}, 'Name: ', el('strong', { textContent: p.fullName })), el('div', {}, 'Month: ', el('strong', { textContent: report.monthLabel }))),
+      el('div', { className: 'meta' }, el('div', { textContent: 'Position: ' + p.position }), el('div', { textContent: 'Building: ' + (report.siteName || 'All') })),
+      el('table', { className: 'dtr' }, el('thead', {}, cells('th', ['Day', 'In', 'Out', 'In', 'Out', 'Hours', 'Remarks'])), body),
+      el('p', { style: 'margin-top:8px' }, el('strong', { textContent: 'Days present: ' + p.daysPresent + '  |  Total hours: ' + p.totalHours.toFixed(2) + '  |  No Time Out: ' + p.missing })),
+      el('p', { textContent: 'I certify on my honor that the above is a true and correct report of the hours of work performed, recorded daily at the time of arrival and departure.' }),
+      el('div', { className: 'sign' }, el('div', { textContent: 'Signature of official' }), el('div', { textContent: 'Verified by' })),
+      el('p', { style: 'margin-top:10px;font-size:10px', textContent: '(+1) means the next day. Printed ' + report.generated + '.' }));
+  }
+
+  function summaryPage() {
+    var head = ['Name', 'Position', 'Days', 'Hours', 'No Time Out', 'Corrected'].concat(report.siteNames);
+    return el('section', { className: 'page' }, pageHeader('ATTENDANCE SUMMARY'),
+      el('div', { className: 'meta' }, el('div', { textContent: 'Month: ' + report.monthLabel }), el('div', { textContent: 'Building: ' + (report.siteName || 'All') })),
+      el('table', {}, el('thead', {}, cells('th', head, 2)), el('tbody', {}, report.people.map(function (p) {
+        return cells('td', [p.fullName, p.position, p.daysPresent, p.totalHours.toFixed(2), p.missing, p.corrected].concat(report.siteNames.map(function (n) { return p.bySite[n] || 0; })), 2);
+      }))),
+      el('p', { style: 'margin-top:8px;font-size:10px', textContent: 'A shift counts on the day it started. Shifts with no Time Out add no hours until corrected. Building columns count shifts. Printed ' + report.generated + '.' }),
+      el('div', { className: 'sign' }, el('div', { textContent: 'Barangay Secretary' }), el('div', { textContent: 'Punong Barangay' })));
+  }
+
+  $('reportForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target.elements;
+    call('monthly', { month: f.month.value, officialId: f.officialId.value, siteName: f.siteName.value }, e.submitter).then(function (d) {
+      if (!d) return;
+      report = d;
+      $('reportTools').hidden = !d.people.length;
+      $('toSheetBtn').hidden = f.kind.value !== 'summary';
+      var pages = !d.people.length ? [el('p', { className: 'muted', textContent: 'No attendance for this choice.' })] : f.kind.value === 'summary' ? [summaryPage()] : d.people.map(dtrPage);
+      $('report').replaceChildren.apply($('report'), pages);
+    });
+  });
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('newTabBtn').addEventListener('click', function () {
+    var w = window.open('', '_blank');
+    if (!w) { toast('The browser blocked the new tab. Allow pop-ups, then try again.', true); return; }
+    w.document.title = 'Attendance ' + report.monthLabel;
+    w.document.head.append(w.document.importNode(document.querySelector('style'), true));
+    w.document.body.append(w.document.importNode($('report'), true));
+  });
+  $('toSheetBtn').addEventListener('click', function (e) {
+    call('saveSummary', { month: report.month, siteName: report.siteName }, e.target).then(function (d) { if (d) toast('Copied to the Reports tab.'); });
+  });
+
+  // ---------------------------------------------------------------- Start
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!db) return;
+      document.querySelectorAll('nav button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      ['officials', 'buildings', 'shifts', 'reports'].forEach(function (id) { $(id).hidden = id !== b.dataset.tab; });
+      if (b.dataset.tab === 'shifts' && !shifts.length) searchShifts();
+    });
+  });
+  $('offSearch').addEventListener('input', drawOfficials);
+  $('addOfficial').addEventListener('click', function () {
+    selected = 'new';
+    drawOfficials();
+    $('offSide').replaceChildren(el('h2', { style: 'margin-bottom:10px', textContent: 'Add official' }), profileForm(null));
+  });
+  $('shiftSearch').addEventListener('submit', function (e) { e.preventDefault(); searchShifts(); });
+  idleShiftSide();
+  reload().then(function () {
+    if (!db) { $('loading').textContent = 'Could not load. Close this window and open it again.'; return; }
+    $('officials').hidden = false;
+    var f = $('shiftSearch').elements;
+    f.to.value = db.today;
+    f.from.value = db.today.slice(0, 8) + '01';
+    $('reportForm').elements.month.value = db.today.slice(0, 7);
+  });
+})();
+</script>
+</body>
+</html>
